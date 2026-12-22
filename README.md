@@ -118,6 +118,11 @@ way. Both are modules like the others (Settings -> Appearance -> Top Bar).
 The battery needs `upower`, the brightness keys `brightnessctl`; a desktop
 loads neither.
 
+Settings -> Network ends with the batteries of the connected devices: mouse,
+keyboard, headphones, controller and the like, over Bluetooth, a USB receiver
+or a cable, red below 20 %. This needs `upower` too, on a desktop as well; it
+is asked only once that page opens.
+
 Adding a shortcut or a window that takes keys: give it words in
 `KeybindsSearch.js`; `scripts/check-keybinds.py` (run by the package build)
 fails until you do.

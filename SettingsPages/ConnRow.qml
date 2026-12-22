@@ -2,7 +2,8 @@ import QtQuick
 import "../"
 
 // One row in Settings -> Network / Bluetooth: a glyph, a name, a detail line,
-// a gear that opens its settings and one button (connect / disconnect).
+// a gear that opens its settings and one button (connect / disconnect). A
+// device's battery row has its level there instead.
 Rectangle {
     id: row
 
@@ -15,6 +16,10 @@ Rectangle {
     property string action: ""           // button text, "" = no button
     property bool danger: false          // the button disconnects
     property bool busy: false
+    property real level: -1              // how charged it is, 0 .. 1 (-1 = no level)
+
+    // running out: red, unless it is charging (`active`) already
+    readonly property bool low: level < 0.2 && !active
 
     signal pressed()
     signal settings()
@@ -89,6 +94,38 @@ Rectangle {
         anchors.rightMargin: 12
         anchors.verticalCenter: parent.verticalCenter
         spacing: 8
+
+        // how charged it is, with a bolt while it charges
+        Text {
+            textFormat: Text.PlainText
+            visible: row.level >= 0 && row.active
+            anchors.verticalCenter: parent.verticalCenter
+            text: String.fromCodePoint(0xF0241)
+            color: Theme.accent
+            font.family: Theme.glyphs
+            font.pixelSize: 13
+        }
+
+        SlantBar {
+            visible: row.level >= 0
+            anchors.verticalCenter: parent.verticalCenter
+            width: row.width > 560 ? 160 : 80
+            height: 8
+            value: row.level
+            fillColor: row.low ? Theme.alert : Theme.accent
+        }
+
+        Text {
+            textFormat: Text.PlainText
+            visible: row.level >= 0
+            anchors.verticalCenter: parent.verticalCenter
+            width: 40                    // "100%": the bars line up
+            horizontalAlignment: Text.AlignRight
+            text: Math.round(row.level * 100) + "%"
+            color: row.low ? Theme.alert : Theme.ink
+            font.family: Theme.mono
+            font.pixelSize: 12
+        }
 
         // settings of this connection
         Rectangle {

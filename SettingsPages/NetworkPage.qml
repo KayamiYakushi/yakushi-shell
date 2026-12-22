@@ -3,11 +3,12 @@ import Quickshell
 import Quickshell.Io
 import "../"
 
-// Settings -> Network: Ethernet and Wi-Fi.
+// Settings -> Network: Ethernet, Wi-Fi and how charged the connected devices are.
 // On top, the connection the internet goes through, how much it moves right
 // now and a speed test (with the average of the last tests). Below, the
 // cables and the Wi-Fi networks; the gear on a connection opens its settings
-// (DNS, IP address, auto-connect, forget). scripts/yakushi-netctl.py talks to
+// (DNS, IP address, auto-connect, forget). At the bottom, the batteries of the
+// connected devices (DeviceBatteries.qml). scripts/yakushi-netctl.py talks to
 // nmcli; this page calls it when opened, when you do something and every
 // 20 s while it is on screen. The live rates read two files in /sys, so they
 // spawn nothing.
@@ -928,6 +929,22 @@ Item {
                         }
                     }
                 }
+            }
+
+            // ================= batteries of the connected devices =================
+            Item {
+                width: rows.width
+                height: 40
+
+                SectionTitle {
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 6
+                    text: "DEVICE BATTERIES"
+                }
+            }
+
+            DeviceBatteries {
+                width: rows.width
             }
 
             Item {

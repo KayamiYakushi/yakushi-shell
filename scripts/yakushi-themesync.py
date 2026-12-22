@@ -9,6 +9,9 @@ run by hand). Each step is independent and best effort:
   * windows    border colour, when it follows the accent (yakushi-windowctl)
   * terminal   terminal + fish colours, when matching is on (yakushi-termctl)
   * gtk apps   GTK 3/4 colours, when matching is on (yakushi-gtkctl)
+  * lights     of your devices, the ones that follow the accent
+               (yakushi-lightsctl); finding the devices can take a while,
+               so this one goes on by itself
 
 Runs once and exits: no daemon, no timers.
 """
@@ -64,6 +67,7 @@ HELPERS = (
     paths.SCRIPTS / "yakushi-termctl.py",
     paths.SCRIPTS / "yakushi-gtkctl.py",
 )
+LIGHTS = paths.SCRIPTS / "yakushi-lightsctl.py"
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
@@ -96,6 +100,11 @@ def main() -> None:
                 subprocess.run(["python3", str(helper), "sync"], capture_output=True, timeout=20)
             except (OSError, subprocess.TimeoutExpired):
                 pass
+    try:
+        subprocess.Popen(["python3", str(LIGHTS), "sync"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True)
+    except OSError:
+        pass
     print(json.dumps({"ok": True, "accent": colour}))
 
 

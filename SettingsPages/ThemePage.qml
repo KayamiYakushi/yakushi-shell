@@ -14,19 +14,6 @@ Item {
 
     property var hostWindow: null
 
-    property var presets: [
-        { name: "MONO",    accent: "#ffffff" },
-        { name: "RED",     accent: "#ff003c" },
-        { name: "SAKURA",  accent: "#ff7a9d" },
-        { name: "AMBER",   accent: "#ffb000" },
-        { name: "MATCHA",  accent: "#9ccc65" },
-        { name: "MINT",    accent: "#3ee6b5" },
-        { name: "CYAN",    accent: "#00d4ff" },
-        { name: "OCEAN",   accent: "#4d8dff" },
-        { name: "VIOLET",  accent: "#9d7bff" },
-        { name: "ORCHID",  accent: "#e070ff" }
-    ]
-
     // ---- launcher animation (scripts/yakushi-launchctl.py)
     property bool launcherLoaded: false
     property int launcherAnim: 480
@@ -155,7 +142,7 @@ Item {
                 rowSpacing: 10
 
                 Repeater {
-                    model: page.presets
+                    model: Theme.presets
 
                     delegate: Rectangle {
                         required property var modelData

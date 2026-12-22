@@ -26,6 +26,20 @@ QtObject {
     readonly property color alert: "#ff2e4d"
     readonly property color good: "#2ee6a0"
 
+    // the colours offered by name (Appearance -> Theme and Lights)
+    readonly property var presets: [
+        { name: "MONO",    accent: "#ffffff" },
+        { name: "RED",     accent: "#ff003c" },
+        { name: "SAKURA",  accent: "#ff7a9d" },
+        { name: "AMBER",   accent: "#ffb000" },
+        { name: "MATCHA",  accent: "#9ccc65" },
+        { name: "MINT",    accent: "#3ee6b5" },
+        { name: "CYAN",    accent: "#00d4ff" },
+        { name: "OCEAN",   accent: "#4d8dff" },
+        { name: "VIOLET",  accent: "#9d7bff" },
+        { name: "ORCHID",  accent: "#e070ff" }
+    ]
+
     // ---- type
     readonly property string mono: "JetBrainsMono Nerd Font"
     property string glyphs: "JetBrainsMono Nerd Font"

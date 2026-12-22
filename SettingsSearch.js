@@ -248,6 +248,40 @@ var INDEX = [
         en: "blur background blur frosted terminal", tr: "bulanıklık bulanık", de: "unschärfe weichzeichnen",
         es: "desenfoque", fr: "flou", pt: "desfoque", it: "sfocatura", ru: "размытие", pl: "rozmycie" } },
 
+    // ---- Appearance: Lights
+    { page: "Lights", find: ["All lights"], title: "RGB lights of your devices (OpenRGB)", keys: {
+        en: "rgb lights light lighting led leds argb openrgb backlight glow aura turn off",
+        tr: "rgb ışık ışıklar ışığı ışıkları aydınlatma led openrgb kapat söndür",
+        de: "rgb beleuchtung lichter licht led ausschalten", es: "rgb luces luz iluminación led apagar",
+        fr: "rgb lumières lumière éclairage led éteindre", pt: "rgb luzes luz iluminação led desligar",
+        it: "rgb luci luce illuminazione led spegnere", ru: "rgb подсветка свет огни светодиоды выключить",
+        pl: "rgb podświetlenie światła oświetlenie led wyłącz" } },
+    // below the pages about these devices themselves
+    { page: "Lights", find: ["DEVICES"], title: "Lights of one device (keyboard, mouse, memory...)", weight: 0.8, keys: {
+        en: "rgb light lights led colour color keyboard mouse mainboard motherboard ram memory gpu graphics card fan strip headset",
+        tr: "rgb ışık ışığı ışıkları led rengi renkleri klavye fare anakart ram bellek ekran kartı fan şerit kulaklık cihaz",
+        de: "rgb beleuchtung licht led farbe tastatur maus mainboard arbeitsspeicher grafikkarte lüfter streifen",
+        es: "rgb luces led color teclado ratón placa base memoria tarjeta gráfica ventilador tira",
+        fr: "rgb lumières led couleur clavier souris carte mère mémoire carte graphique ventilateur ruban",
+        pt: "rgb luzes led cor teclado mouse placa-mãe memória placa de vídeo ventoinha fita",
+        it: "rgb luci led colore tastiera mouse scheda madre memoria scheda video ventola striscia",
+        ru: "rgb подсветка цвет клавиатура мышь материнская плата память видеокарта вентилятор лента",
+        pl: "rgb podświetlenie led kolor klawiatura mysz płyta główna pamięć karta graficzna wentylator taśma" } },
+    { page: "Lights", find: ["EFFECT"], title: "Light effects (breathing, rainbow...)", weight: 0.8, keys: {
+        en: "light effect effects rgb animation breathing rainbow wave static speed brightness",
+        tr: "ışık efekti efektleri rgb animasyon nefes gökkuşağı dalga sabit hız parlaklık",
+        de: "lichteffekte effekt rgb atmen regenbogen welle", es: "efectos de luz rgb respiración arcoíris onda",
+        fr: "effets de lumière rgb respiration arc-en-ciel vague", pt: "efeitos de luz rgb respiração arco-íris onda",
+        it: "effetti luce rgb respiro arcobaleno onda", ru: "эффекты подсветки rgb дыхание радуга волна",
+        pl: "efekty świetlne rgb oddychanie tęcza fala" } },
+    { page: "Lights", find: ["Put back at login"], title: "Lights at login and after sleep", weight: 0.9, keys: {
+        en: "lights rgb restore put back login startup boot sleep wake forget keep",
+        tr: "ışık rgb geri yükle giriş açılış başlangıç uyku uyanma unutma koru",
+        de: "beleuchtung rgb wiederherstellen anmeldung start ruhezustand", es: "luces rgb restaurar inicio suspensión",
+        fr: "lumières rgb restaurer connexion démarrage veille", pt: "luzes rgb restaurar início suspensão",
+        it: "luci rgb ripristinare accesso avvio sospensione", ru: "подсветка rgb восстановить вход запуск сон",
+        pl: "podświetlenie rgb przywróć logowanie start uśpienie" } },
+
     // ---- Appearance: Top Bar
     { page: "Top Bar", find: ["Top bar opacity"], title: "Top bar opacity", keys: {
         en: "top bar bar panel waybar opacity transparency", tr: "üst bar üst panel çubuk saydamlık",

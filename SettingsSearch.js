@@ -486,7 +486,7 @@ var INDEX = [
         en: "ethernet cable wired lan", tr: "kablo kablolu", de: "kabel kabelgebunden", es: "cable red cableada",
         fr: "câble filaire", pt: "cabo rede cabeada", it: "cavo rete cablata", ru: "кабель проводная сеть",
         pl: "kabel przewodowa" } },
-    { page: "Network", find: ["DEVICE BATTERIES"], title: "Batteries of connected devices", weight: 0.9, keys: {
+    { page: "Device Batteries", find: ["DEVICE BATTERIES"], title: "Batteries of connected devices", weight: 0.9, keys: {
         en: "battery batteries charge level percent connected devices mouse keyboard headphones headset controller phone",
         tr: "pil batarya şarj seviyesi yüzde takılı bağlı cihaz fare mouse klavye kulaklık oyun kolu telefon",
         de: "akku batterie ladestand verbundene geräte maus tastatur kopfhörer controller handy",

@@ -118,10 +118,14 @@ way. Both are modules like the others (Settings -> Appearance -> Top Bar).
 The battery needs `upower`, the brightness keys `brightnessctl`; a desktop
 loads neither.
 
-Settings -> Network ends with the batteries of the connected devices: mouse,
-keyboard, headphones, controller and the like, over Bluetooth, a USB receiver
-or a cable, red below 20 %. This needs `upower` too, on a desktop as well; it
-is asked only once that page opens.
+Settings -> Network -> Device Batteries shows how charged the connected
+devices are: mouse, keyboard, headphones, controller and the like, over
+Bluetooth, a USB receiver or a cable, red below 20 %. This needs `upower` too,
+on a desktop as well; it is asked only once that page opens. Many wireless
+headsets tell Linux nothing: `headsetcontrol`, which the package brings, asks
+those it knows (SteelSeries, HyperX, Corsair, Logitech...), and the shell asks
+the ASUS ROG Pelta itself. After installing the package, plug the headset's
+receiver in again once, so that you may open it.
 
 Adding a shortcut or a window that takes keys: give it words in
 `KeybindsSearch.js`; `scripts/check-keybinds.py` (run by the package build)
@@ -152,6 +156,15 @@ Only files tracked by git are installed, and the new copy is swapped in
 with one rename. Use one of the two installs, not both: coming from this
 one to the package, run `~/.local/share/yakushi-shell/install.sh
 --uninstall` once, then `yakushi start`.
+
+Headset batteries (Settings -> Network -> Device Batteries) also need
+HeadsetControl, and for the ASUS ROG Pelta a udev rule; only root can install
+them:
+
+```sh
+sudo pacman -S --needed headsetcontrol
+sudo install -Dm644 packaging/70-yakushi-headset.rules -t /etc/udev/rules.d/
+```
 
 ## Hyprland
 

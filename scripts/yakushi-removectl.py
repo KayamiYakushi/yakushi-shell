@@ -104,6 +104,7 @@ SOFT = {
     "xdg-desktop-portal-gtk": "file pickers and light/dark apps", "dconf": "light/dark apps",
     "gsettings-desktop-schemas": "light/dark apps", "pciutils": "the GPU name in System", "xdg-utils": "opening links",
     "qt6-imageformats": "picture formats", "hyprtoolkit": "Hyprland dialogs",
+    "headsetcontrol": "the battery of wireless headsets",
 }
 
 # where some well-known apps keep their data (paths under your home folder)

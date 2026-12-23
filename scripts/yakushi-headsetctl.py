@@ -6,7 +6,7 @@
 
 `level` is 0 to 100, or null while the headset is asleep or off; `minutes` is
 the time until it is full or empty, 0 when it does not say; `access` is false
-when its device file may not be opened (see below). Settings -> Network ->
+when its device file may not be opened (see below). Settings ->
 Device Batteries runs this while the page is open and stops it with the page.
 
 Most devices tell the kernel or BlueZ their battery and UPower passes it on.

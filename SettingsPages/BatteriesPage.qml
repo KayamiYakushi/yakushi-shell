@@ -4,7 +4,7 @@ import Quickshell.Io
 import Quickshell.Services.UPower
 import "../"
 
-// Settings -> Network -> Device Batteries: how charged the connected devices
+// Settings -> Device Batteries: how charged the connected devices
 // are (mouse, keyboard, headphones, controller, phone...), whether they came
 // over Bluetooth, a USB receiver or a cable. UPower lists them and sends every
 // change, nothing here polls; the daemon is asked only once this page opens.

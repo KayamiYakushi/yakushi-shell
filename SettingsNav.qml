@@ -25,9 +25,10 @@ Item {
     readonly property bool searching: host.searchQuery.trim() !== ""
 
     readonly property int cell: 42
-    readonly property int gap: 8
+    readonly property int gap: 6
     readonly property int step: cell + gap
-    readonly property int searchWidth: 240
+    // as wide as the other icons leave room for
+    readonly property int searchWidth: Math.max(140, Math.min(240, width - icons.x - (order.length - 1) * step - 16))
 
     height: 56
 

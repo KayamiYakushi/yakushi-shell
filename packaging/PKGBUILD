@@ -28,7 +28,7 @@ depends=(
     'systemd'              # systemd-inhibit: the sleep guard's delay inhibitor
     'ttf-jetbrains-mono-nerd'
     'noto-fonts-cjk'       # the Japanese labels
-    'headsetcontrol'       # the battery of wireless headsets (Settings -> Network)
+    'headsetcontrol'       # the battery of wireless headsets (Settings -> Device Batteries)
     'openrgb'              # the lights of your devices (Settings -> Appearance -> Lights)
 )
 optdepends=(
@@ -44,7 +44,7 @@ optdepends=(
     'pavucontrol: advanced sound settings'
     'cava: the top bar visualizer'
     'brightnessctl: screen brightness keys and Settings -> Monitors (laptops)'
-    'upower: the battery in the top bar, the low battery warning (laptops) and Settings -> Network device batteries'
+    'upower: the battery in the top bar, the low battery warning (laptops) and Settings -> Device Batteries'
     'hyprsunset: night light'
     'grim: screenshots and the colour picker'
     'slurp: area screenshots'

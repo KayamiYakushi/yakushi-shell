@@ -291,11 +291,9 @@ PanelWindow {
         { name: "Sound",        jp: "サウンド",       file: "SoundPage",       glyph: String.fromCodePoint(0xF057E) },
         { name: "Monitors",     jp: "モニター",       file: "MonitorsPage",    glyph: String.fromCodePoint(0xF0379) },
         // these keep their own right margin
-        { name: "Network",      jp: "ネットワーク",   glyph: String.fromCodePoint(0xF05A9), tabs: [
-            { name: "Network",          file: "NetworkPage",     ownMargin: true },
-            { name: "Device Batteries", file: "BatteriesPage",   ownMargin: true }
-        ] },
-        { name: "Bluetooth",    jp: "ブルートゥース", file: "BluetoothPage",   glyph: "󰂯", ownMargin: true }
+        { name: "Network",      jp: "ネットワーク",   file: "NetworkPage",     glyph: String.fromCodePoint(0xF05A9), ownMargin: true },
+        { name: "Bluetooth",    jp: "ブルートゥース", file: "BluetoothPage",   glyph: "󰂯", ownMargin: true },
+        { name: "Device Batteries", jp: "電池",       file: "BatteriesPage",   glyph: String.fromCodePoint(0xF0079), ownMargin: true }
     ]
 
     // the open tab of a group, and the one each group had last (while

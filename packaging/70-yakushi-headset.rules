@@ -1,4 +1,4 @@
-# Settings -> Network -> Device Batteries shows these headsets too. Neither
+# Settings -> Device Batteries shows these headsets too. Neither
 # Linux nor headsetcontrol reads their battery, so yakushi-headsetctl.py asks
 # the headset itself. OpenRGB does not know their lights either: Settings ->
 # Appearance -> Lights sets them directly. For that the person at the computer

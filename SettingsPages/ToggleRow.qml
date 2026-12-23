@@ -1,7 +1,7 @@
 import QtQuick
 import "../"
 
-// Icon + label + square-cornered switch, in the same visual language as the
+// Icon + label + switch, in the same visual language as the
 // sliders. Emits `toggled` on click; the caller owns `checked`.
 Item {
     id: row
@@ -14,7 +14,7 @@ Item {
 
     signal toggled()
 
-    implicitHeight: 28
+    implicitHeight: 30
     opacity: available ? 1.0 : 0.35
 
     Behavior on opacity {
@@ -27,11 +27,11 @@ Item {
         textFormat: Text.PlainText
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
-        width: 22
+        width: 26
         text: row.icon
         color: Theme.accent
         font.family: Theme.glyphs
-        font.pixelSize: 14
+        font.pixelSize: 15
     }
 
     Text {
@@ -40,13 +40,12 @@ Item {
         textFormat: Text.PlainText
         anchors.left: iconText.right
         anchors.verticalCenter: parent.verticalCenter
-        width: Math.min(implicitWidth, stateText.x - 8 - x)
+        width: Math.min(implicitWidth, track.x - 12 - x)
         text: row.label
         elide: Text.ElideRight
         color: Theme.ink
         font.family: Theme.mono
-        font.pixelSize: 12
-        font.letterSpacing: 1
+        font.pixelSize: 13
     }
 
     Text {
@@ -54,71 +53,24 @@ Item {
         visible: row.note !== ""
         anchors.left: labelText.right
         anchors.leftMargin: 12
-        anchors.right: stateText.left
-        anchors.rightMargin: 8
+        anchors.right: track.left
+        anchors.rightMargin: 14
         anchors.baseline: labelText.baseline
         text: row.note
         elide: Text.ElideRight
         color: Theme.inkMute
         font.family: Theme.mono
-        font.pixelSize: 10
-        font.letterSpacing: 1
+        font.pixelSize: 11
     }
 
-    Text {
-        id: stateText
-
-        textFormat: Text.PlainText
-        anchors.right: track.left
-        anchors.rightMargin: 10
-        anchors.verticalCenter: parent.verticalCenter
-        text: row.checked ? "ON" : "OFF"
-        color: row.checked ? Theme.accent : Theme.inkSoft
-        font.family: Theme.mono
-        font.pixelSize: 9
-        font.letterSpacing: 2
-
-        Behavior on color {
-            ColorAnimation { duration: Theme.tFast }
-        }
-    }
-
-    Rectangle {
+    Switch {
         id: track
 
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        width: 36
-        height: 16
-        color: row.checked ? Theme.tint(Theme.accent, 0.18) : Theme.groove
-        border.width: 1
-        border.color: row.checked
-            ? Theme.accent
-            : (mouse.containsMouse ? Theme.lineHot : Theme.line)
-
-        Behavior on color {
-            ColorAnimation { duration: Theme.tFast }
-        }
-
-        Behavior on border.color {
-            ColorAnimation { duration: Theme.tFast }
-        }
-
-        Rectangle {
-            width: 10
-            height: 10
-            anchors.verticalCenter: parent.verticalCenter
-            x: row.checked ? parent.width - width - 3 : 3
-            color: row.checked ? Theme.accent : Theme.inkSoft
-
-            Behavior on x {
-                NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic }
-            }
-
-            Behavior on color {
-                ColorAnimation { duration: Theme.tFast }
-            }
-        }
+        checked: row.checked
+        hot: mouse.containsMouse
+        still: true
     }
 
     MouseArea {

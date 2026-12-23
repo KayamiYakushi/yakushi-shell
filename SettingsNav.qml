@@ -22,6 +22,9 @@ Item {
 
     property Item fieldSlot: null          // the search icon's place for the field
     property bool searchOpen: false
+    // the search icon is growing or shrinking: what follows it moves with it
+    readonly property bool searchMoving: fieldSlot !== null
+        && fieldSlot.parent.width !== (searchOpen ? searchWidth : cell)
     readonly property bool searching: host.searchQuery.trim() !== ""
 
     readonly property int cell: 42
@@ -146,6 +149,11 @@ Item {
         Qt.callLater(host.focusSearch)
     }
 
+    // how far the icon being moved (at `i`) is from its place, kept in the row
+    function dragShift(i) {
+        return Math.max(-step * (i - 1), Math.min(step * (order.length - 1 - i), dragDx))
+    }
+
     // how far the icon at `i` steps aside for the one being moved
     function shiftOf(i) {
         if (dragKey === "" || i === dragFrom)
@@ -263,8 +271,8 @@ Item {
         Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: 1
-            height: 16
-            color: Theme.tint(Theme.ink, 0.18)
+            height: 12
+            color: Theme.lineHot
         }
 
         Text {
@@ -274,11 +282,10 @@ Item {
             textFormat: Text.PlainText
             anchors.verticalCenter: parent.verticalCenter
             text: nav.host.two(at) + " / " + nav.host.two(nav.host.pages.length)
-            color: Theme.accent
+            color: Theme.inkMute
             font.family: Theme.mono
-            font.pixelSize: 12
-            font.bold: true
-            font.letterSpacing: 2
+            font.pixelSize: 11
+            font.letterSpacing: 0.5
         }
     }
 
@@ -286,7 +293,36 @@ Item {
         anchors.bottom: parent.bottom
         width: parent.width
         height: 1
-        color: Theme.tint(Theme.ink, 0.12)
+        color: Theme.line
+    }
+
+    // ---- where you are: one accent tile that slides to the chosen icon
+    CutBox {
+        id: slide
+
+        readonly property int at: nav.order.indexOf(nav.keyOf(nav.host.pages[nav.host.page]))
+        readonly property Item searchIcon: nav.fieldSlot ? nav.fieldSlot.parent : null
+        readonly property bool dragged: at >= 0 && nav.dragKey === nav.order[at]
+
+        // no gliding in when Settings opens
+        property bool ready: false
+        Component.onCompleted: Qt.callLater(function() { slide.ready = true })
+
+        x: icons.x + at * nav.step
+            + (searchIcon && at > nav.order.indexOf("search") ? searchIcon.width - nav.cell : 0)
+            + (dragged ? nav.dragShift(at) : nav.shiftOf(at))
+        anchors.verticalCenter: parent.verticalCenter
+        width: nav.cell
+        height: nav.cell - 6
+        cut: Theme.cutSmall
+        cutTopLeft: false
+        cutBottomRight: false
+        fill: Theme.accent
+
+        Behavior on x {
+            enabled: slide.ready && !slide.dragged && !nav.searchMoving
+            NumberAnimation { duration: Theme.tMid + 40; easing.type: Theme.ease }
+        }
     }
 
     // ---- the icons
@@ -324,10 +360,7 @@ Item {
                 }
 
                 transform: Translate {
-                    x: icon.lifted
-                        ? Math.max(-nav.step * (icon.index - 1),
-                                   Math.min(nav.step * (nav.order.length - 1 - icon.index), nav.dragDx))
-                        : nav.shiftOf(icon.index)
+                    x: icon.lifted ? nav.dragShift(icon.index) : nav.shiftOf(icon.index)
 
                     Behavior on x {
                         enabled: !icon.lifted
@@ -340,12 +373,13 @@ Item {
                     cut: Theme.cutSmall
                     cutTopLeft: false
                     cutBottomRight: false
-                    fill: icon.here ? Theme.accent
-                        : icon.open ? Theme.tint(Theme.ink, 0.03)
-                        : icon.hot ? Theme.tint(Theme.ink, 0.07) : "transparent"
-                    stroke: icon.lifted ? Theme.accent
-                        : icon.open ? (nav.host.searchFocused ? Theme.accent : Theme.line)
-                        : "transparent"
+                    fill: icon.here ? Theme.tint(Theme.ink, 0)
+                        : icon.open ? Theme.tint(Theme.ink, 0.07)
+                        : Theme.tint(Theme.ink, icon.hot ? 0.08 : 0)
+
+                    Behavior on fill {
+                        ColorAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic }
+                    }
                 }
 
                 Text {
@@ -360,7 +394,7 @@ Item {
                         : icon.hot || (icon.open && nav.host.searchFocused) ? Theme.accent
                         : Theme.inkSoft
                     font.family: Theme.glyphs
-                    font.pixelSize: 19
+                    font.pixelSize: 18
 
                     Behavior on x {
                         NumberAnimation { duration: Theme.tMid; easing.type: Easing.OutCubic }
@@ -481,7 +515,7 @@ Item {
             // the outline, open at the top: the strip's rule runs into it
             ShapePath {
                 fillColor: "transparent"
-                strokeColor: Theme.tint(Theme.ink, 0.12)
+                strokeColor: Theme.tint(Theme.ink, 0.09)
                 strokeWidth: 1
                 joinStyle: ShapePath.MiterJoin
 
@@ -520,7 +554,7 @@ Item {
         openness: nav.tipOpen && !nav.searching && !(nav.tipKey === "search" && nav.searchOpen) ? 1 : 0
 
         Behavior on openness {
-            NumberAnimation { duration: Theme.tMid + 40; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: Theme.tMid + 40; easing.type: Theme.ease }
         }
         Behavior on x {
             enabled: tip.openness > 0.5
@@ -628,15 +662,27 @@ Item {
 
                     width: parent.width
                     height: 50
-                    color: here ? Theme.accent : hitMouse.containsMouse ? Theme.tint(Theme.ink, 0.05) : "transparent"
+                    color: "transparent"
 
-                    Behavior on color {
-                        ColorAnimation { duration: Theme.tFast }
+                    CutBox {
+                        anchors.fill: parent
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
+                        anchors.topMargin: 1
+                        anchors.bottomMargin: 1
+                        cut: Theme.cutSmall
+                        cutTopLeft: false
+                        cutBottomRight: false
+                        fill: hit.here ? Theme.accent : Theme.tint(Theme.accent, 0)
+
+                        Behavior on fill {
+                            ColorAnimation { duration: Theme.tFast }
+                        }
                     }
 
                     Column {
-                        x: 18
-                        width: parent.width - 36
+                        x: 22
+                        width: parent.width - 44
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 4
 
@@ -659,7 +705,7 @@ Item {
                             color: hit.here ? Theme.tint(hit.ink, 0.75) : Theme.inkSoft
                             font.family: Theme.mono
                             font.pixelSize: 10
-                            font.letterSpacing: 1.5
+                            font.letterSpacing: 0.6
                         }
                     }
 

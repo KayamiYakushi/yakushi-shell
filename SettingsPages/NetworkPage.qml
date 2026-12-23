@@ -371,7 +371,7 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         color: Theme.accent
         font.family: Theme.mono
-        font.pixelSize: 10
+        font.pixelSize: 11
         elide: Text.ElideRight
     }
 
@@ -379,8 +379,8 @@ Item {
         textFormat: Text.PlainText
         color: Theme.inkSoft
         font.family: Theme.mono
-        font.pixelSize: 10
-        font.letterSpacing: 2
+        font.pixelSize: 11
+        font.letterSpacing: 0.9
     }
 
     component Stat: Column {
@@ -395,8 +395,8 @@ Item {
             text: parent.key
             color: Theme.inkMute
             font.family: Theme.mono
-            font.pixelSize: 8
-            font.letterSpacing: 2
+            font.pixelSize: 9
+            font.letterSpacing: 0.9
         }
 
         Row {
@@ -416,7 +416,7 @@ Item {
                 text: parent.parent.unit
                 color: Theme.inkSoft
                 font.family: Theme.mono
-                font.pixelSize: 9
+                font.pixelSize: 10
             }
         }
     }
@@ -445,7 +445,7 @@ Item {
             spacing: 6
 
             // ================= now: connection, traffic, speed test =================
-            Rectangle {
+            Plate {
                 id: status
 
                 width: rows.width
@@ -466,7 +466,7 @@ Item {
                     width: status.wide ? status.width * 0.42 : status.width - 32
                     height: parent.height - 32
 
-                    Rectangle {
+                    Plate {
                         id: viaBadge
 
                         width: 40
@@ -497,8 +497,8 @@ Item {
                             : (status.viaWifi ? "WI-FI" : page.primary.type === "ethernet" ? "ETHERNET" : "CONNECTED")
                         color: page.primary ? Theme.accent : Theme.inkSoft
                         font.family: Theme.mono
-                        font.pixelSize: 9
-                        font.letterSpacing: 3
+                        font.pixelSize: 10
+                        font.letterSpacing: 1.4
                     }
 
                     Text {
@@ -525,7 +525,7 @@ Item {
                             + (page.primary && page.primary.speed ? "   ·   link " + page.primary.speed.replace("Mbit/s", "Mb/s") : "")
                         color: Theme.inkSoft
                         font.family: Theme.mono
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                     }
                 }
 
@@ -585,10 +585,10 @@ Item {
                             : "Not tested yet."
                         color: page.speedNote !== "" ? Theme.alert : Theme.inkMute
                         font.family: Theme.mono
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                     }
 
-                    Rectangle {
+                    Plate {
                         id: testButton
 
                         anchors.right: parent.right
@@ -608,8 +608,8 @@ Item {
                             text: page.testing ? "TESTING…" : "TEST SPEED"
                             color: Theme.ink
                             font.family: Theme.mono
-                            font.pixelSize: 9
-                            font.letterSpacing: 1
+                            font.pixelSize: 10
+                            font.letterSpacing: 0.4
                         }
 
                         MouseArea {
@@ -626,7 +626,7 @@ Item {
             }
 
             // narrow window: the speed test gets its own line
-            Rectangle {
+            Plate {
                 visible: !status.wide
                 width: rows.width
                 height: 44
@@ -647,10 +647,10 @@ Item {
                         : "Speed: not tested yet."
                     color: Theme.inkSoft
                     font.family: Theme.mono
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                 }
 
-                Rectangle {
+                Plate {
                     id: narrowTest
 
                     anchors.right: parent.right
@@ -671,8 +671,8 @@ Item {
                         text: page.testing ? "TESTING…" : "TEST SPEED"
                         color: Theme.ink
                         font.family: Theme.mono
-                        font.pixelSize: 9
-                        font.letterSpacing: 1
+                        font.pixelSize: 10
+                        font.letterSpacing: 0.4
                     }
 
                     MouseArea {
@@ -832,7 +832,7 @@ Item {
                     }
 
                     // ---- password line (new secured networks)
-                    Rectangle {
+                    Plate {
                         visible: entry.asked
                         width: parent.width
                         height: 44
@@ -892,7 +892,7 @@ Item {
                             }
                         }
 
-                        Rectangle {
+                        Plate {
                             id: joinButton
 
                             anchors.right: parent.right
@@ -912,8 +912,8 @@ Item {
                                 text: "JOIN"
                                 color: Theme.ink
                                 font.family: Theme.mono
-                                font.pixelSize: 9
-                                font.letterSpacing: 1
+                                font.pixelSize: 10
+                                font.letterSpacing: 0.4
                             }
 
                             MouseArea {

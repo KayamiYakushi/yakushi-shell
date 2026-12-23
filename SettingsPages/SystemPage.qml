@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Io
@@ -580,8 +581,9 @@ Item {
 
         CutBox {
             anchors.fill: parent
-            fill: Theme.tint(Theme.ink, 0.03)
-            stroke: voice.rough ? Theme.tint(Theme.alert, 0.7) : Theme.tint(Theme.ink, 0.14)
+            z: -1
+            fill: Theme.card
+            stroke: Theme.tint(Theme.alert, voice.rough ? 0.5 : 0)
             cut: voice.cut
             cutTopLeft: voice.side > 0
             cutTopRight: voice.side < 0
@@ -615,7 +617,7 @@ Item {
                 font.family: Theme.mono
                 font.pixelSize: 12
                 font.bold: true
-                font.letterSpacing: 3
+                font.letterSpacing: 1.4
             }
         }
 
@@ -676,8 +678,8 @@ Item {
         property Voice b
 
         antialiasing: rotation !== 0
-        color: !a.voted || !b.voted ? Theme.tint(Theme.ink, 0.14)
-             : a.rough || b.rough ? Theme.alert : Theme.tint(Theme.accent, 0.6)
+        color: !a.voted || !b.voted ? Theme.lineHot
+             : a.rough || b.rough ? Theme.alert : Theme.tint(Theme.accent, 0.5)
     }
 
     Column {
@@ -722,9 +724,9 @@ Item {
                     text: "GUARD"
                     color: Theme.inkSoft
                     font.family: Theme.mono
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                     font.bold: true
-                    font.letterSpacing: 2
+                    font.letterSpacing: 0.9
                 }
 
                 Text {
@@ -735,9 +737,9 @@ Item {
                     color: !page.guardRead ? Theme.inkMute
                          : page.reviewCount > 0 ? Theme.accent : Theme.ink
                     font.family: Theme.mono
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                     font.bold: true
-                    font.letterSpacing: 2
+                    font.letterSpacing: 0.9
                 }
             }
 
@@ -778,16 +780,15 @@ Item {
                 CutBox {
                     width: parent.width
                     height: alarm.open ? parent.height + alarmList.height + 14 : parent.height
-                    fill: Qt.tint(Theme.card, Theme.tint(Theme.alert, alarmMouse.containsMouse ? 0.16 : 0.1))
-                    stroke: Theme.alert
+                    fill: Qt.tint(Theme.solid, Theme.tint(Theme.alert, alarmMouse.containsMouse ? 0.16 : 0.1))
+                    stroke: Theme.tint(Theme.alert, 0.45)
                     cut: Theme.cutSmall
                     cutTopLeft: false
-                    cutTopRight: false
                     cutBottomRight: false
                 }
 
                 // the mark: a solid tile with the exclamation knocked out
-                Rectangle {
+                Plate {
                     id: markTile
 
                     x: 5
@@ -818,9 +819,9 @@ Item {
                     text: "警告   " + page.count(page.alertCount, "ALERT", "ALERTS")
                     color: Theme.alert
                     font.family: Theme.mono
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                     font.bold: true
-                    font.letterSpacing: 2
+                    font.letterSpacing: 0.9
                 }
 
                 Text {
@@ -926,7 +927,7 @@ Item {
             // the pocket: as wide as this under the GPU block, 2 px
             // narrower with every px down
             readonly property real pocket: topWidth - 2 * topCut + 2 * channel
-            readonly property int linkWidth: 5
+            readonly property int linkWidth: 3
 
             // kept in proportion on a wide card: centred, no wider than this
             width: Math.min(parent.width, 800)
@@ -934,28 +935,85 @@ Item {
             height: rowY + sideHeight
 
             // ---- top left: your picture
-            Rectangle {
+            // (a small sibling of the card: two corners cut, a notch on each)
+            Item {
                 id: frame
 
-                x: 3                    // room for the corner ticks: the page clips at x = 0
+                x: 3                    // room for the notches: the page clips at x = 0
                 width: council.cornerHeight
                 height: council.cornerHeight
-                color: Theme.tint(Theme.ink, 0.03)
-                border.width: 1
-                border.color: frameMouse.containsMouse ? Theme.accent : Theme.tint(Theme.ink, 0.18)
-                clip: true
 
-                Image {
-                    id: shot
+                CutBox {
+                    anchors.fill: parent
+                    fill: Theme.card
+                    cut: Theme.cutLarge
+                    cutTopLeft: false
+                    cutBottomRight: false
+                }
+
+                Item {
+                    id: photo
 
                     anchors.fill: parent
-                    anchors.margins: 5
-                    source: page.picture
-                    sourceSize.width: 280
-                    sourceSize.height: 280
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    cache: false
+                    visible: false
+                    layer.enabled: true
+
+                    Image {
+                        id: shot
+
+                        anchors.fill: parent
+                        source: page.picture
+                        sourceSize.width: 400
+                        sourceSize.height: 400
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        cache: false
+                    }
+
+                    // CHANGE slides up over its foot
+                    Rectangle {
+                        y: parent.height - (frameMouse.containsMouse ? height : 0)
+                        width: parent.width
+                        height: 30
+                        color: Theme.accent
+
+                        Behavior on y {
+                            NumberAnimation { duration: Theme.tMid; easing.type: Theme.ease }
+                        }
+
+                        Text {
+                            textFormat: Text.PlainText
+                            anchors.centerIn: parent
+                            text: "CHANGE"
+                            color: Theme.onAccent
+                            font.family: Theme.mono
+                            font.pixelSize: 11
+                            font.bold: true
+                            font.letterSpacing: 1
+                        }
+                    }
+                }
+
+                CutBox {
+                    id: photoMask
+
+                    anchors.fill: parent
+                    visible: false
+                    layer.enabled: true
+                    fill: "white"
+                    cut: Theme.cutLarge
+                    cutTopLeft: false
+                    cutBottomRight: false
+                }
+
+                MultiEffect {
+                    anchors.fill: parent
+                    visible: shot.status === Image.Ready
+                    source: photo
+                    maskEnabled: true
+                    maskSource: photoMask
+                    maskThresholdMin: 0.5
+                    maskSpreadAtMin: 1
                 }
 
                 Text {
@@ -966,7 +1024,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: parent.height / 2 - 28
                     text: "+"
-                    color: Theme.inkSoft
+                    color: frameMouse.containsMouse ? Theme.accent : Theme.inkSoft
                     font.family: Theme.mono
                     font.pixelSize: 26
                 }
@@ -980,28 +1038,8 @@ Item {
                     text: "ADD IMAGE"
                     color: Theme.inkSoft
                     font.family: Theme.mono
-                    font.pixelSize: 9
-                    font.letterSpacing: 3
-                }
-
-                Rectangle {
-                    visible: shot.status === Image.Ready && frameMouse.containsMouse
-                    x: 5
-                    y: parent.height - height - 5
-                    width: parent.width - 10
-                    height: 24
-                    color: Theme.accent
-
-                    Text {
-                        textFormat: Text.PlainText
-                        anchors.centerIn: parent
-                        text: "CHANGE ──"
-                        color: page.onAccent
-                        font.family: Theme.mono
-                        font.pixelSize: 9
-                        font.bold: true
-                        font.letterSpacing: 3
-                    }
+                    font.pixelSize: 11
+                    font.letterSpacing: 0.6
                 }
 
                 MouseArea {
@@ -1012,13 +1050,23 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: page.pickPicture()
                 }
-            }
 
-            // corner ticks on the picture
-            Rectangle { x: frame.x - 3; y: frame.y - 3; width: 10; height: 2; color: Theme.accent }
-            Rectangle { x: frame.x - 3; y: frame.y - 3; width: 2; height: 10; color: Theme.accent }
-            Rectangle { x: frame.x + frame.width - 7; y: frame.y + frame.height + 1; width: 10; height: 2; color: Theme.accent }
-            Rectangle { x: frame.x + frame.width + 1; y: frame.y + frame.height - 7; width: 2; height: 10; color: Theme.accent }
+                Repeater {
+                    model: [1, -1]                 // top right, bottom left
+
+                    Rectangle {
+                        required property int modelData
+
+                        width: Theme.cutLarge * Math.SQRT2 + 2
+                        height: 2
+                        x: (modelData > 0 ? frame.width - Theme.cutLarge / 2 : Theme.cutLarge / 2) + modelData * 2.5 - width / 2
+                        y: (modelData > 0 ? Theme.cutLarge / 2 : frame.height - Theme.cutLarge / 2) - modelData * 2.5 - height / 2
+                        rotation: 45
+                        antialiasing: true
+                        color: Theme.accent
+                    }
+                }
+            }
 
             // ---- top right: the facts
             Item {
@@ -1081,16 +1129,15 @@ Item {
                         Text {
                             textFormat: Text.PlainText
                             text: fact.modelData.k
-                            color: Theme.inkSoft
+                            color: Theme.inkMute
                             font.family: Theme.mono
                             font.pixelSize: 10
-                            font.bold: true
-                            font.letterSpacing: 2
+                            font.letterSpacing: 0.6
                         }
 
                         Text {
                             textFormat: Text.PlainText
-                            y: 12
+                            y: 16
                             width: parent.width
                             text: fact.modelData.v
                             elide: Text.ElideRight
@@ -1227,9 +1274,9 @@ Item {
                         text: page.threat ? "ALERT" : page.calm ? "CALM" : "ROUGH"
                         color: Theme.inkSoft
                         font.family: Theme.mono
-                        font.pixelSize: 10
+                        font.pixelSize: 11
                         font.bold: true
-                        font.letterSpacing: 2
+                        font.letterSpacing: 0.9
                     }
                 }
             }

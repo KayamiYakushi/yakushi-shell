@@ -55,7 +55,7 @@ Item {
         revealAnim.to = to
         // a reversal halfway takes only the time that part needs
         revealAnim.duration = Math.max(1, Math.round(duration * Math.abs(to - reveal)))
-        revealAnim.easing.type = shown ? Easing.OutCubic : Easing.InCubic
+        revealAnim.easing.type = shown ? Easing.OutQuart : Easing.InCubic
         revealAnim.start()
     }
 
@@ -161,7 +161,7 @@ Item {
             CutBox {
                 anchors.fill: parent
                 fill: card.fill
-                stroke: Theme.tint(Theme.ink, 0.12)
+                stroke: Theme.tint(Theme.ink, 0.08)
                 cut: card.cut
                 cutTopLeft: false
                 cutBottomRight: false

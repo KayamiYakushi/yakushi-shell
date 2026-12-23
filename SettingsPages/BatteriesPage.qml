@@ -222,7 +222,7 @@ Item {
             color: Theme.inkSoft
             font.family: Theme.mono
             font.pixelSize: 11
-            font.letterSpacing: 1
+            font.letterSpacing: 0.4
         }
 
         Text {
@@ -232,7 +232,7 @@ Item {
                 : "Is the upower package installed? Most devices need it."
             color: Theme.inkMute
             font.family: Theme.mono
-            font.pixelSize: 9
+            font.pixelSize: 10
         }
     }
 }

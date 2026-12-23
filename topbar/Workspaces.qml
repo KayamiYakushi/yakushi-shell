@@ -70,17 +70,17 @@ Item {
                 readonly property bool active: wsId === ws.activeId
                 readonly property bool used: ws.occupied[wsId] === true
 
-                width: active ? 24 : 10
+                width: active ? 26 : 10
                 height: ws.barHeight
 
                 Behavior on width {
-                    NumberAnimation { duration: Theme.tMid; easing.type: Easing.OutCubic }
+                    NumberAnimation { duration: Theme.tSlow; easing.type: Theme.ease }
                 }
 
                 CutBox {
                     anchors.centerIn: parent
                     width: parent.width
-                    height: dotMouse.containsMouse && !dot.active ? 9 : 7
+                    height: dotMouse.containsMouse && !dot.active ? 8 : 6
                     cut: height
                     cutTopLeft: false
                     cutBottomRight: false

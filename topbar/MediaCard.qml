@@ -1,5 +1,5 @@
-import Quickshell.Widgets
 import QtQuick
+import QtQuick.Effects
 import "../"
 
 // The card the island grows into when the song is hovered:
@@ -56,14 +56,20 @@ Item {
     }
 
     // ---------------- Art + title + visualizer ----------------
-    ClippingRectangle {
+    Item {
         id: art
 
-        x: 0
-        y: 0
         width: 52
         height: 52
-        color: Theme.groove
+
+        CutBox {
+            anchors.fill: parent
+            visible: cover.status !== Image.Ready
+            fill: Theme.groove
+            cut: 9
+            cutTopLeft: false
+            cutBottomRight: false
+        }
 
         Text {
             textFormat: Text.PlainText
@@ -79,12 +85,35 @@ Item {
             id: cover
 
             anchors.fill: parent
+            visible: false               // drawn through the cut mask
             source: card.open ? card.media.artUrl : ""
             sourceSize.width: 104
             sourceSize.height: 104
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             cache: true
+        }
+
+        CutBox {
+            id: coverMask
+
+            anchors.fill: parent
+            visible: false
+            layer.enabled: true
+            fill: "white"
+            cut: 9
+            cutTopLeft: false
+            cutBottomRight: false
+        }
+
+        MultiEffect {
+            anchors.fill: parent
+            visible: cover.status === Image.Ready
+            source: cover
+            maskEnabled: true
+            maskSource: coverMask
+            maskThresholdMin: 0.5
+            maskSpreadAtMin: 1
         }
     }
 
@@ -137,7 +166,6 @@ Item {
 
                 anchors.bottom: parent.bottom
                 width: 3
-                radius: 1.5
                 height: 3 + 15 * (card.showBars ? (card.media.levels[index] || 0) : 0)
                 color: Theme.accent
             }
@@ -164,7 +192,7 @@ Item {
             text: card.clock(card.position)
             color: Theme.inkSoft
             font.family: Theme.mono
-            font.pixelSize: 9
+            font.pixelSize: 10
         }
 
         Text {
@@ -178,7 +206,7 @@ Item {
             text: "-" + card.clock(card.length - card.position)
             color: Theme.inkSoft
             font.family: Theme.mono
-            font.pixelSize: 9
+            font.pixelSize: 10
         }
 
         Item {
@@ -193,11 +221,14 @@ Item {
 
             readonly property real ratio: Math.max(0, Math.min(1, card.position / Math.max(1, card.length)))
 
-            SlantBar {
+            SliderBar {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
-                height: seekMouse.containsMouse ? 6 : 5
+                height: 14
                 value: track.ratio
+                small: true
+                hot: seekMouse.containsMouse && card.canSeek
+                held: seekMouse.pressed
             }
 
             MouseArea {
@@ -218,37 +249,51 @@ Item {
     // ---------------- Controls ----------------
     Row {
         anchors.horizontalCenter: parent.horizontalCenter
-        y: progressRow.y + progressRow.height + 8
-        spacing: 30
+        y: progressRow.y + progressRow.height + 11
+        spacing: 22
 
         Repeater {
             model: [
                 { action: "previous", glyph: 0xF045F, size: 20 },
-                { action: "toggle", glyph: -1, size: 28 },
+                { action: "toggle", glyph: -1, size: 18 },
                 { action: "next", glyph: 0xF0211, size: 20 }
             ]
 
-            delegate: Text {
+            delegate: Item {
                 id: control
 
-                textFormat: Text.PlainText
                 required property var modelData
+                readonly property bool main: modelData.action === "toggle"
 
                 anchors.verticalCenter: parent.verticalCenter
-                text: modelData.glyph > 0
-                    ? String.fromCodePoint(modelData.glyph)
-                    : String.fromCodePoint(card.media.playing ? 0xF03E4 : 0xF040A)
-                color: controlMouse.containsMouse ? Theme.accent : Theme.ink
-                font.family: Theme.glyphs
-                font.pixelSize: modelData.size
-                scale: controlMouse.pressed ? 0.88 : 1
+                width: main ? 46 : 24
+                height: 28
+                scale: controlMouse.pressed ? 0.92 : 1
 
                 Behavior on scale {
-                    NumberAnimation { duration: 90 }
+                    NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic }
                 }
 
-                Behavior on color {
-                    ColorAnimation { duration: Theme.tFast }
+                // play / pause stands on the accent
+                Plate {
+                    anchors.fill: parent
+                    visible: control.main
+                    color: controlMouse.containsMouse ? Qt.lighter(Theme.accent, 1.12) : Theme.accent
+                }
+
+                Text {
+                    anchors.centerIn: parent
+                    textFormat: Text.PlainText
+                    text: control.modelData.glyph > 0
+                        ? String.fromCodePoint(control.modelData.glyph)
+                        : String.fromCodePoint(card.media.playing ? 0xF03E4 : 0xF040A)
+                    color: control.main ? Theme.onAccent : controlMouse.containsMouse ? Theme.accent : Theme.ink
+                    font.family: Theme.glyphs
+                    font.pixelSize: control.modelData.size
+
+                    Behavior on color {
+                        ColorAnimation { duration: Theme.tFast }
+                    }
                 }
 
                 MouseArea {

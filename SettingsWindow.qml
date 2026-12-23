@@ -317,11 +317,7 @@ PanelWindow {
         return n < 10 ? "0" + n : String(n)
     }
 
-    // black or white, whichever reads on the accent
-    readonly property color onAccent: 0.299 * Theme.accent.r + 0.587 * Theme.accent.g + 0.114 * Theme.accent.b > 0.55
-        ? "#0a0a0a" : "#f5f5f5"
-
-
+    readonly property color onAccent: Theme.onAccent
 
     // ------------------------------------------------------------------
     // Outside the card: click to close, Esc anywhere
@@ -626,8 +622,7 @@ PanelWindow {
                     text: SearchLanguages.placeholder(settings.searchLanguages)
                     color: Theme.inkMute
                     font.family: Theme.mono
-                    font.pixelSize: 11
-                    font.letterSpacing: 2
+                    font.pixelSize: 12
                 }
             }
 
@@ -649,20 +644,19 @@ PanelWindow {
                     source: "SettingsPages/" + settings.current.file + ".qml"
                     onLoaded: item.hostWindow = settings
 
-                    // each page fades in
+                    // each page fades in, rising the last few pixels
                     onSourceChanged: {
                         opacity = 0
                         fade.restart()
                     }
 
-                    NumberAnimation {
+                    transform: Translate { id: rise }
+
+                    ParallelAnimation {
                         id: fade
 
-                        target: view
-                        property: "opacity"
-                        from: 0
-                        to: 1
-                        duration: Theme.tMid
+                        NumberAnimation { target: view; property: "opacity"; from: 0; to: 1; duration: Theme.tMid }
+                        NumberAnimation { target: rise; property: "y"; from: 10; to: 0; duration: Theme.tSlow; easing.type: Theme.ease }
                     }
 
                     Component.onCompleted: fade.restart()
@@ -690,12 +684,12 @@ PanelWindow {
                     }
                 }
 
-                Rectangle {
+                Plate {
                     id: flash
 
                     z: 50
                     opacity: 0
-                    color: Theme.tint(Theme.accent, 0.10)
+                    color: Theme.tint(Theme.accent, 0.14)
                     border.width: 1
                     border.color: Theme.accent
 

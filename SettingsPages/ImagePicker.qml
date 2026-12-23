@@ -152,7 +152,7 @@ Item {
     // Reusable button
     // ------------------------------------------------------------
 
-    component PickerButton: Rectangle {
+    component PickerButton: Plate {
         id: btn
 
         property string label: ""
@@ -218,7 +218,7 @@ Item {
     // Panel
     // ------------------------------------------------------------
 
-    Rectangle {
+    Plate {
         id: panel
 
         anchors.centerIn: parent
@@ -272,7 +272,7 @@ Item {
                 color: Theme.ink
                 font.family: Theme.mono
                 font.pixelSize: 18
-                font.letterSpacing: 3
+                font.letterSpacing: 1.4
             }
 
             PickerButton {
@@ -318,7 +318,7 @@ Item {
                     { name: "Pictures",  icon: "󰋩", path: Paths.pictures }
                 ]
 
-                delegate: Rectangle {
+                delegate: Plate {
                     id: place
 
                     required property var modelData
@@ -341,14 +341,6 @@ Item {
                         ColorAnimation { duration: Theme.tFast }
                     }
 
-                    Rectangle {
-                        visible: place.active
-                        width: 3
-                        height: parent.height - 10
-                        anchors.left: parent.left
-                        anchors.verticalCenter: parent.verticalCenter
-                        color: Theme.accentAlt
-                    }
 
                     Row {
                         anchors.left: parent.left
@@ -393,8 +385,8 @@ Item {
             text: "IMAGES ONLY"
             color: Theme.inkMute
             font.family: Theme.mono
-            font.pixelSize: 9
-            font.letterSpacing: 2
+            font.pixelSize: 10
+            font.letterSpacing: 0.9
         }
 
         Rectangle {
@@ -445,7 +437,7 @@ Item {
                     onClicked: picker.goParent()
                 }
 
-                Rectangle {
+                Plate {
                     id: searchField
 
                     anchors.right: parent.right
@@ -505,13 +497,13 @@ Item {
                             text: "SEARCH"
                             color: Theme.inkMute
                             font.family: Theme.mono
-                            font.pixelSize: 9
-                            font.letterSpacing: 1
+                            font.pixelSize: 10
+                            font.letterSpacing: 0.4
                         }
                     }
                 }
 
-                Rectangle {
+                Plate {
                     anchors.left: backButton.right
                     anchors.leftMargin: 8
                     anchors.right: searchField.left
@@ -533,7 +525,7 @@ Item {
                         color: Theme.inkSoft
                         elide: Text.ElideMiddle
                         font.family: Theme.mono
-                        font.pixelSize: 10
+                        font.pixelSize: 11
                     }
                 }
             }
@@ -556,8 +548,8 @@ Item {
                     text: "0 ITEMS"
                     color: Theme.inkSoft
                     font.family: Theme.mono
-                    font.pixelSize: 9
-                    font.letterSpacing: 1
+                    font.pixelSize: 10
+                    font.letterSpacing: 0.4
                 }
 
                 PickerButton {
@@ -585,7 +577,7 @@ Item {
             }
 
             // List
-            Rectangle {
+            Plate {
                 id: listFrame
 
                 anchors.top: toolbar.bottom
@@ -611,7 +603,7 @@ Item {
                     cacheBuffer: 320
                     boundsBehavior: Flickable.StopAtBounds
 
-                    delegate: Rectangle {
+                    delegate: Plate {
                         id: row
 
                         required property string name
@@ -637,14 +629,6 @@ Item {
                             ColorAnimation { duration: Theme.tFast }
                         }
 
-                        Rectangle {
-                            visible: row.selected
-                            width: 3
-                            height: parent.height - 10
-                            anchors.left: parent.left
-                            anchors.verticalCenter: parent.verticalCenter
-                            color: Theme.accentAlt
-                        }
 
                         Row {
                             anchors.fill: parent
@@ -652,7 +636,7 @@ Item {
                             anchors.leftMargin: 12
                             spacing: 12
 
-                            Rectangle {
+                            Plate {
                                 width: 46
                                 height: 46
                                 color: Theme.surface
@@ -708,8 +692,8 @@ Item {
                                     text: row.is_dir ? "FOLDER" : "IMAGE"
                                     color: Theme.inkSoft
                                     font.family: Theme.mono
-                                    font.pixelSize: 8
-                                    font.letterSpacing: 1
+                                    font.pixelSize: 9
+                                    font.letterSpacing: 0.4
                                 }
                             }
                         }
@@ -750,8 +734,8 @@ Item {
                         : "NO IMAGES IN THIS FOLDER"
                     color: Theme.inkMute
                     font.family: Theme.mono
-                    font.pixelSize: 10
-                    font.letterSpacing: 2
+                    font.pixelSize: 11
+                    font.letterSpacing: 0.9
                 }
 
                 // Slim scroll indicator

@@ -1,12 +1,13 @@
 import QtQuick
 
-// Page heading used at the top of each Settings page: an accent block, the
-// title in heavy caps and a hard rule.
+// Page heading used at the top of each Settings page: a slanted accent mark
+// and the title.
 //
 // When the page is one tab of a group in the page list (Programs, Appearance,
 // Input: SettingsWindow `pages[].tabs`), the heading names the group's tabs
-// instead: the open one as the title, its siblings smaller beside it, in
-// the list's order. Click one to open it (Ctrl + Tab does the same).
+// instead: the open one as the title, with the accent mark under it, its
+// siblings smaller beside it, in the list's order. Click one to open it
+// (Ctrl + Tab does the same).
 Item {
     id: heading
 
@@ -21,21 +22,20 @@ Item {
     }
     readonly property var tabs: host && host.pages[host.page].tabs ? host.pages[host.page].tabs : null
 
-    implicitHeight: 26
+    implicitHeight: 28
 
-    // the width the heading needs before its rule (to place things beside it)
-    readonly property real needed: block.width + 12 + (tabs ? tabRow.width : label.implicitWidth) + 14
-        + slashes.implicitWidth + 10 + 24
+    // the width the heading needs (to place things beside it)
+    readonly property real needed: (tabs ? tabRow.width : label.x + label.implicitWidth) + 24
 
-    // accent block, title, rule
-    Rectangle {
-        id: block
-
-        anchors.left: parent.left
+    CutBox {
+        visible: !heading.tabs
         anchors.verticalCenter: parent.verticalCenter
-        width: 6
+        width: 9
         height: 18
-        color: Theme.accent
+        cut: 6
+        cutTopLeft: false
+        cutBottomRight: false
+        fill: Theme.accent
     }
 
     Text {
@@ -43,25 +43,22 @@ Item {
 
         visible: !heading.tabs
         textFormat: Text.PlainText
-        anchors.left: block.right
-        anchors.leftMargin: 12
+        x: 20
         anchors.verticalCenter: parent.verticalCenter
         text: heading.title
         color: Theme.ink
         font.family: Theme.mono
         font.pixelSize: 20
         font.bold: true
-        font.letterSpacing: 5
+        font.letterSpacing: 2
     }
 
     Row {
         id: tabRow
 
         visible: !!heading.tabs
-        anchors.left: block.right
-        anchors.leftMargin: 12
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 18
+        spacing: 20
 
         Repeater {
             model: heading.tabs || []
@@ -76,24 +73,34 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 textFormat: Text.PlainText
                 text: modelData.name.toUpperCase()
-                color: here || tabMouse.containsMouse ? Theme.ink : Theme.inkSoft
+                color: here ? Theme.ink : tabMouse.containsMouse ? Theme.inkSoft : Theme.inkMute
                 font.family: Theme.mono
                 font.pixelSize: here ? 20 : 11
                 font.bold: true
-                font.letterSpacing: here ? 5 : 2
+                font.letterSpacing: here ? 2 : 0.8
 
                 Behavior on color {
                     ColorAnimation { duration: Theme.tFast }
                 }
 
-                // a hover mark under the tabs you can open
-                Rectangle {
-                    visible: !tab.here && tabMouse.containsMouse
-                    anchors.top: parent.bottom
-                    anchors.topMargin: 3
-                    width: parent.width
-                    height: 2
-                    color: Theme.accent
+                // the mark grows in under the open tab
+                CutBox {
+                    y: parent.height + 2
+                    width: tab.here ? 26 : 0
+                    height: 4
+                    cut: 4
+                    cutTopLeft: false
+                    cutBottomRight: false
+                    fill: Theme.accent
+                    visible: width > 4
+
+                    NumberAnimation on width {
+                        running: tab.here
+                        from: 6
+                        to: 26
+                        duration: Theme.tSlow
+                        easing.type: Theme.ease
+                    }
                 }
 
                 MouseArea {
@@ -101,42 +108,12 @@ Item {
 
                     enabled: !tab.here
                     anchors.fill: parent
-                    anchors.margins: -6
+                    anchors.margins: -8
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: heading.host.tab = tab.index
                 }
             }
-        }
-    }
-
-    Text {
-        id: slashes
-
-        textFormat: Text.PlainText
-        anchors.left: heading.tabs ? tabRow.right : label.right
-        anchors.leftMargin: 14
-        anchors.verticalCenter: parent.verticalCenter
-        text: "//"
-        color: Theme.inkMute
-        font.family: Theme.mono
-        font.pixelSize: 12
-    }
-
-    Rectangle {
-        anchors.left: slashes.right
-        anchors.leftMargin: 10
-        anchors.right: parent.right
-        anchors.verticalCenter: parent.verticalCenter
-        height: 1
-        color: Theme.tint(Theme.ink, 0.10)
-
-        Rectangle {
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            width: 1
-            height: 7
-            color: Theme.tint(Theme.ink, 0.35)
         }
     }
 }

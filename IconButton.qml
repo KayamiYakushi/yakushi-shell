@@ -1,8 +1,8 @@
 import QtQuick
 
-// Small bordered square button with a single glyph. `busy` spins the glyph
+// Small square button with a single glyph. `busy` spins the glyph
 // (only while busy, so it costs nothing otherwise).
-Rectangle {
+Plate {
     id: btn
 
     property string glyph: ""
@@ -14,9 +14,7 @@ Rectangle {
     width: 30
     height: 30
     opacity: available ? 1 : 0.4
-    color: mouse.containsMouse && available ? Theme.tint(Theme.accent, 0.10) : "transparent"
-    border.width: 1
-    border.color: mouse.containsMouse && available ? Theme.tint(Theme.accent, 0.6) : Theme.line
+    color: mouse.containsMouse && available ? Theme.tint(Theme.accent, 0.16) : Theme.card
 
     Text {
         textFormat: Text.PlainText

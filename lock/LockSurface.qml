@@ -59,7 +59,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: "black"
-        opacity: 0.55
+        opacity: 0.5
     }
 
     // ------------------------------------------------------------------
@@ -73,10 +73,10 @@ Item {
         scale: surface.shown ? 1 : 0.985
 
         Behavior on opacity {
-            NumberAnimation { duration: Theme.tMid; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: Theme.tSlow; easing.type: Easing.OutCubic }
         }
         Behavior on scale {
-            NumberAnimation { duration: Theme.tMid; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: Theme.tSlow; easing.type: Theme.ease }
         }
 
         // clicking anywhere gives the field the keys back
@@ -113,7 +113,7 @@ Item {
                 color: Theme.inkSoft
                 font.family: Theme.mono
                 font.pixelSize: 16
-                font.letterSpacing: 1
+                font.letterSpacing: 0.4
             }
         }
 
@@ -153,6 +153,8 @@ Item {
                     visible: false
                     layer.enabled: true
                     fill: "white"
+                    cutTopLeft: false
+                    cutBottomRight: false
                 }
 
                 MultiEffect {
@@ -169,7 +171,9 @@ Item {
                 CutBox {
                     anchors.fill: parent
                     visible: !picture.has
-                    fill: Theme.tint(Theme.card, 0.85)
+                    fill: Theme.tint(Theme.solid, 0.85)
+                    cutTopLeft: false
+                    cutBottomRight: false
                 }
 
                 Text {
@@ -182,10 +186,21 @@ Item {
                     font.pixelSize: 40
                 }
 
-                CutBox {
-                    anchors.fill: parent
-                    stroke: Theme.accent
-                    strokeWidth: 2
+                // the accent notches of the shell's cards, on the two cuts
+                Repeater {
+                    model: [1, -1]
+
+                    Rectangle {
+                        required property int modelData      // 1 = top-right, -1 = bottom-left
+
+                        width: Theme.cut * Math.SQRT2 + 8
+                        height: 2
+                        x: (modelData > 0 ? picture.width - Theme.cut / 2 : Theme.cut / 2) + modelData * 2.8 - width / 2
+                        y: (modelData > 0 ? Theme.cut / 2 : picture.height - Theme.cut / 2) - modelData * 2.8 - height / 2
+                        rotation: 45
+                        antialiasing: true
+                        color: Theme.accent
+                    }
                 }
             }
 
@@ -235,11 +250,11 @@ Item {
 
                 CutBox {
                     anchors.fill: parent
-                    fill: Qt.rgba(0, 0, 0, 0.5)
+                    fill: Qt.rgba(0.03, 0.03, 0.04, 0.55)
                     stroke: surface.context.failed ? Theme.alert
-                        : input.activeFocus ? Theme.accent
-                        : Theme.lineHot
-                    strokeWidth: 1.5
+                        : Theme.tint(Theme.accent, input.activeFocus ? 0.45 : 0.12)
+                    cutTopLeft: false
+                    cutBottomRight: false
 
                     Behavior on stroke {
                         ColorAnimation { duration: Theme.tFast }
@@ -330,7 +345,7 @@ Item {
                         color: Theme.inkSoft
                         font.family: Theme.mono
                         font.pixelSize: 12
-                        font.letterSpacing: 2
+                        font.letterSpacing: 0.8
                     }
                 }
 

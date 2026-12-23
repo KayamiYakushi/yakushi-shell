@@ -137,7 +137,7 @@ Item {
                     : "Off: nothing is shown, ever. Apps still get their answer at once, so none of them waits or freezes."
                 color: Theme.inkMute
                 font.family: Theme.mono
-                font.pixelSize: 10
+                font.pixelSize: 11
                 lineHeight: 1.2
             }
 
@@ -171,7 +171,7 @@ Item {
             }
 
             // test
-            Rectangle {
+            Plate {
                 id: testButton
 
                 width: testLabel.implicitWidth + 32
@@ -192,8 +192,8 @@ Item {
                     text: "SEND A TEST"
                     color: testMouse.containsMouse ? Theme.ink : Theme.inkSoft
                     font.family: Theme.mono
-                    font.pixelSize: 10
-                    font.letterSpacing: 2
+                    font.pixelSize: 11
+                    font.letterSpacing: 0.9
                 }
 
                 MouseArea {
@@ -214,7 +214,7 @@ Item {
                 text: page.status
                 color: Theme.inkSoft
                 font.family: Theme.mono
-                font.pixelSize: 10
+                font.pixelSize: 11
             }
         }
     }

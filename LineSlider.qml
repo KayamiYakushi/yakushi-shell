@@ -1,6 +1,6 @@
 import QtQuick
 
-// Compact slider without a header: a 4px track with a knob. `value` is owned
+// Compact slider without a header (SliderBar). `value` is owned
 // by the caller; `sliding` fires while dragging, `settled` on release.
 Item {
     id: root
@@ -16,36 +16,14 @@ Item {
 
     readonly property real shown: Math.max(0, Math.min(1, value))
 
-    Rectangle {
-        id: track
-
+    SliderBar {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        height: mouse.containsMouse || mouse.pressed ? 6 : 4
-        color: Theme.tint(Theme.ink, 0.10)
-
-        Behavior on height {
-            NumberAnimation { duration: Theme.tFast }
-        }
-
-        Rectangle {
-            width: parent.width * root.shown
-            height: parent.height
-            color: root.dimmed ? Theme.inkSoft : root.tint
-        }
-    }
-
-    Rectangle {
-        x: track.width * root.shown - width / 2
-        anchors.verticalCenter: parent.verticalCenter
-        width: mouse.containsMouse || mouse.pressed ? 14 : 10
-        height: width
-        color: Theme.ink
-
-        Behavior on width {
-            NumberAnimation { duration: Theme.tFast }
-        }
+        value: root.shown
+        tint: root.dimmed ? Theme.inkMute : root.tint
+        hot: mouse.containsMouse
+        held: mouse.pressed
     }
 
     MouseArea {

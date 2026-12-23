@@ -275,8 +275,8 @@ PanelWindow {
 
     // ------------------------------------------------------------------
     // The card: a search line and the list, nothing else. Big, calm type;
-    // the chosen row is marked by an accent bar, and only it shows what
-    // the app is.
+    // one tinted plate glides to the chosen row, and only that row shows
+    // what the app is.
     // ------------------------------------------------------------------
     readonly property int pad: 28
 
@@ -296,14 +296,23 @@ PanelWindow {
             anchors.fill: parent
         }
 
-        // ---- search line
+        // ---- search line, on a plate of its own
+        Plate {
+            x: launcher.pad - 8
+            y: 24
+            width: parent.width - 2 * launcher.pad + 16
+            height: 48
+            cut: 10
+            color: search.text !== "" ? Theme.cardHot : Theme.card
+        }
+
         Item {
             id: field
 
-            x: launcher.pad
-            y: 26
-            width: parent.width - 2 * launcher.pad
-            height: 46
+            x: launcher.pad + 8
+            y: 24
+            width: parent.width - 2 * launcher.pad - 16
+            height: 48
 
             Text {
                 id: glyph
@@ -383,16 +392,6 @@ PanelWindow {
                 font.pixelSize: 11
             }
 
-            Rectangle {
-                anchors.bottom: parent.bottom
-                width: parent.width
-                height: 1
-                color: search.text !== "" ? Theme.tint(Theme.accent, 0.6) : Theme.line
-
-                Behavior on color {
-                    ColorAnimation { duration: Theme.tFast }
-                }
-            }
         }
 
         // ---- list
@@ -401,7 +400,7 @@ PanelWindow {
 
             x: launcher.pad - 8
             anchors.top: field.bottom
-            anchors.topMargin: 20
+            anchors.topMargin: 14
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 26
             width: parent.width - 2 * launcher.pad + 16
@@ -410,6 +409,16 @@ PanelWindow {
             boundsBehavior: Flickable.StopAtBounds
             model: launcher.mode === "apps" ? launcher.apps : launcher.clipResults
             currentIndex: launcher.selected
+
+            // the chosen row's plate: it glides from row to row
+            highlightFollowsCurrentItem: true
+            highlightMoveDuration: Theme.tMid
+            highlightMoveVelocity: -1
+            highlightResizeDuration: 0
+            highlight: Plate {
+                color: Theme.tint(Theme.accent, 0.17)
+                cut: 10
+            }
 
             delegate: Item {
                 id: row
@@ -423,18 +432,10 @@ PanelWindow {
                 width: results.width
                 height: launcher.mode === "apps" ? 46 : 40
 
-                Rectangle {
+                Plate {
                     anchors.fill: parent
-                    color: row.here ? Theme.tint(Theme.accent, 0.13)
-                        : rowMouse.containsMouse ? Theme.tint(Theme.ink, 0.04) : "transparent"
-                }
-
-                // the chosen row's mark
-                Rectangle {
-                    visible: row.here
-                    width: 3
-                    height: parent.height
-                    color: Theme.accent
+                    cut: 10
+                    color: Theme.tint(Theme.ink, rowMouse.containsMouse && !row.here ? 0.05 : 0)
                 }
 
                 Image {

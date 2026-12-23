@@ -85,7 +85,7 @@ PanelWindow {
     // -------------------------
     // The month under the date (hover it)
     // -------------------------
-    readonly property int calHeight: 214
+    readonly property int calHeight: 222
     property bool dateHot: false
     property bool calOpen: false
     property real dateCenterX: width / 2
@@ -797,7 +797,7 @@ PanelWindow {
         height: win.barHeight
 
         Behavior on bodyWidth {
-            NumberAnimation { duration: Theme.tMid + 40; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: Theme.tMid; easing.type: Theme.ease }
         }
 
         HoverHandler {
@@ -881,7 +881,7 @@ PanelWindow {
 
                             Behavior on x {
                                 enabled: !slot.lifted
-                                NumberAnimation { duration: Theme.tMid; easing.type: Easing.OutCubic }
+                                NumberAnimation { duration: Theme.tSlow; easing.type: Theme.ease }
                             }
                         }
 
@@ -904,7 +904,7 @@ PanelWindow {
                             anchors.verticalCenter: parent.verticalCenter
                             width: slot.lit ? 4 : 3
                             height: width
-                            color: !slot.lit ? Theme.tint(Theme.ink, 0.22)
+                            color: !slot.lit ? Theme.tint(Theme.ink, 0.16)
                                 : slot.index === win.screenSep ? Theme.alert : Theme.good
 
                             Behavior on color {
@@ -1048,9 +1048,9 @@ PanelWindow {
         fillOpacity: win.config.barOpacity
         open: win.powerOpen
         anchorX: win.powerCenterX
-        cardWidth: 380
+        cardWidth: 400
         cardHeight: 132
-        minWidth: 340
+        minWidth: 360
 
         onHoveredChanged: win.powerPointerChanged()
 

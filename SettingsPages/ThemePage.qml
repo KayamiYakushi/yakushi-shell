@@ -144,7 +144,7 @@ Item {
                 Repeater {
                     model: Theme.presets
 
-                    delegate: Rectangle {
+                    delegate: Plate {
                         required property var modelData
                         readonly property bool selected: Qt.colorEqual(Theme.accent, modelData.accent)
 
@@ -164,7 +164,7 @@ Item {
                             anchors.centerIn: parent
                             spacing: 8
 
-                            Rectangle {
+                            Plate {
                                 width: 12
                                 height: 12
                                 color: modelData.accent
@@ -178,8 +178,8 @@ Item {
                                 text: modelData.name
                                 color: parent.parent.selected ? Theme.ink : Theme.inkSoft
                                 font.family: Theme.mono
-                                font.pixelSize: 10
-                                font.letterSpacing: 1
+                                font.pixelSize: 11
+                                font.letterSpacing: 0.4
                                 anchors.verticalCenter: parent.verticalCenter
                             }
                         }
@@ -221,11 +221,11 @@ Item {
                     text: "Custom colour"
                     color: Theme.ink
                     font.family: Theme.mono
-                    font.pixelSize: 12
-                    font.letterSpacing: 1
+                    font.pixelSize: 13
+                    font.letterSpacing: 0.3
                 }
 
-                Rectangle {
+                Plate {
                     id: hexField
 
                     property bool invalid: false
@@ -265,7 +265,7 @@ Item {
                         selectionColor: Theme.tint(Theme.accent, 0.4)
                         font.family: Theme.mono
                         font.pixelSize: 11
-                        font.letterSpacing: 1
+                        font.letterSpacing: 0.4
                         selectByMouse: true
 
                         onTextEdited: hexField.invalid = false

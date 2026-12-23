@@ -59,18 +59,18 @@ Item {
         textFormat: Text.PlainText
         color: Theme.inkSoft
         font.family: Theme.mono
-        font.pixelSize: 9
+        font.pixelSize: 10
         font.bold: true
-        font.letterSpacing: 1.5
+        font.letterSpacing: 0.7
     }
 
     component Rule: Rectangle {
         width: parent ? parent.width : 0
         height: 1
-        color: Theme.tint(Theme.ink, 0.08)
+        color: Theme.line
     }
 
-    // a text button in a cut outline
+    // a text button on a plate
     component Button: Item {
         id: button
 
@@ -80,17 +80,14 @@ Item {
         property bool on: false
         signal clicked()
 
-        implicitWidth: buttonRow.implicitWidth + 18
-        implicitHeight: 22
+        implicitWidth: buttonRow.implicitWidth + 20
+        implicitHeight: 24
 
-        CutBox {
+        Plate {
             anchors.fill: parent
-            cut: 5
-            cutTopLeft: false
-            cutBottomRight: false
-            fill: button.on ? Theme.tint(button.hotColor, 0.16)
-                : buttonMouse.containsMouse ? Theme.tint(button.hotColor, 0.10) : "transparent"
-            stroke: button.on || buttonMouse.containsMouse ? button.hotColor : Theme.line
+            cut: 6
+            color: button.on ? Theme.tint(button.hotColor, 0.26)
+                : buttonMouse.containsMouse ? Theme.tint(button.hotColor, 0.16) : Theme.cardHot
         }
 
         Row {
@@ -115,9 +112,8 @@ Item {
                 text: button.text
                 color: buttonMouse.containsMouse || button.on ? Theme.ink : Theme.inkSoft
                 font.family: Theme.mono
-                font.pixelSize: 9
-                font.bold: true
-                font.letterSpacing: 1.5
+                font.pixelSize: 10
+                font.letterSpacing: 0.3
             }
         }
 
@@ -160,7 +156,7 @@ Item {
         id: body
 
         width: parent.width
-        spacing: 10
+        spacing: 12
 
         // ---- what this is
         Item {
@@ -188,7 +184,7 @@ Item {
                 font.family: Theme.mono
                 font.pixelSize: 11
                 font.bold: true
-                font.letterSpacing: 3
+                font.letterSpacing: 0.8
             }
 
             Text {
@@ -198,8 +194,8 @@ Item {
                 text: card.here.jp
                 color: Theme.inkMute
                 font.family: "Noto Sans CJK JP"
-                font.pixelSize: 10
-                font.letterSpacing: 2
+                font.pixelSize: 11
+                font.letterSpacing: 0.9
             }
         }
 
@@ -316,7 +312,7 @@ Item {
                 text: "Every module is on the bar."
                 color: Theme.inkMute
                 font.family: Theme.mono
-                font.pixelSize: 10
+                font.pixelSize: 11
             }
         }
 
@@ -325,7 +321,7 @@ Item {
         // ---- take it off, or everything else
         Item {
             width: parent.width
-            height: 22
+            height: 24
 
             Button {
                 visible: card.key !== ""

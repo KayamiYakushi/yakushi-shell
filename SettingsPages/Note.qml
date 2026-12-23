@@ -9,6 +9,6 @@ Text {
     wrapMode: Text.WordWrap
     color: Theme.inkMute
     font.family: Theme.mono
-    font.pixelSize: 10
-    lineHeight: 1.35
+    font.pixelSize: 11
+    lineHeight: 1.4
 }

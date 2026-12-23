@@ -47,7 +47,10 @@ Item {
     clip: true
 
     Behavior on openness {
-        NumberAnimation { duration: Theme.tMid + 60; easing.type: Easing.OutCubic }
+        NumberAnimation {
+            duration: drop.open ? Theme.tSlow : Theme.tMid
+            easing.type: drop.open ? Theme.ease : Easing.InOutCubic
+        }
     }
 
     HoverHandler {
@@ -87,14 +90,16 @@ Item {
         id: inner
 
         x: drop.ear
+        // what is on it comes down with the card, a little behind it
+        y: -14 * (1 - drop.openness)
         width: drop.fullWidth - 2 * drop.ear
         height: drop.cardHeight
         opacity: drop.open ? 1 : 0
 
         Behavior on opacity {
             SequentialAnimation {
-                PauseAnimation { duration: drop.open ? 90 : 0 }
-                NumberAnimation { duration: Theme.tMid; easing.type: Easing.OutCubic }
+                PauseAnimation { duration: drop.open ? 60 : 0 }
+                NumberAnimation { duration: drop.open ? Theme.tMid : Theme.tFast; easing.type: Easing.OutCubic }
             }
         }
     }

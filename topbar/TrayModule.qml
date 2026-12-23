@@ -148,7 +148,7 @@ Item {
 
                     Behavior on x {
                         enabled: !slot.lifted
-                        NumberAnimation { duration: Theme.tMid; easing.type: Easing.OutCubic }
+                        NumberAnimation { duration: Theme.tSlow; easing.type: Theme.ease }
                     }
                 }
 

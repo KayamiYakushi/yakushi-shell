@@ -9,9 +9,9 @@ Rectangle {
     x: flick.x + flick.width + 13
     y: flick.y + (flick.height - height) * Math.max(0, Math.min(1,
         flick.contentY / Math.max(1, flick.contentHeight - flick.height)))
-    width: 2
+    width: 3
     height: Math.max(24, flick.height * flick.height / Math.max(1, flick.contentHeight))
-    color: Theme.tint(Theme.ink, flick.moving ? 0.45 : 0.18)
+    color: Theme.tint(Theme.ink, flick.moving ? 0.40 : 0.12)
 
     Behavior on color {
         ColorAnimation { duration: Theme.tFast }

@@ -55,11 +55,11 @@ Item {
         color: Theme.inkSoft
         font.family: Theme.mono
         font.pixelSize: 11
-        font.letterSpacing: 2
+        font.letterSpacing: 0.9
     }
 
     // square (or round) button showing the speaker; click to mute
-    component Speaker: Rectangle {
+    component Speaker: Plate {
         id: spk
 
         property real amount: 0
@@ -125,7 +125,7 @@ Item {
             }
 
             // ---- main volume
-            Rectangle {
+            Plate {
                 width: parent.width
                 height: 112
                 color: Theme.card
@@ -167,7 +167,7 @@ Item {
                     elide: Text.ElideRight
                     color: Theme.inkMute
                     font.family: Theme.mono
-                    font.pixelSize: 9
+                    font.pixelSize: 10
                 }
 
                 Text {
@@ -206,7 +206,7 @@ Item {
                 Repeater {
                     model: page.devices
 
-                    delegate: Rectangle {
+                    delegate: Plate {
                         id: dev
 
                         required property var modelData
@@ -283,7 +283,7 @@ Item {
                     text: "No audio outputs found."
                     color: Theme.inkMute
                     font.family: Theme.mono
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                 }
             }
 
@@ -295,7 +295,7 @@ Item {
                     text: "APPS"
                 }
 
-                Rectangle {
+                Plate {
                     visible: page.players.length > 0
                     anchors.verticalCenter: parent.verticalCenter
                     width: playerCount.implicitWidth + 12
@@ -310,7 +310,7 @@ Item {
                         text: String(page.players.length)
                         color: Theme.accent
                         font.family: Theme.mono
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                     }
                 }
             }
@@ -322,7 +322,7 @@ Item {
                 Repeater {
                     model: page.players
 
-                    delegate: Rectangle {
+                    delegate: Plate {
                         id: player
 
                         required property var modelData
@@ -372,7 +372,7 @@ Item {
                             text: player.quiet ? "MUTED" : Math.round(player.amount * 100) + "%"
                             color: player.quiet ? Theme.alert : Theme.inkSoft
                             font.family: Theme.mono
-                            font.pixelSize: 10
+                            font.pixelSize: 11
                         }
 
                         LineSlider {
@@ -394,7 +394,7 @@ Item {
                     text: "No app is playing audio right now."
                     color: Theme.inkMute
                     font.family: Theme.mono
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                 }
             }
         }

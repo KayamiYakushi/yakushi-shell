@@ -530,8 +530,8 @@ Item {
         textFormat: Text.PlainText
         color: Theme.inkMute
         font.family: Theme.mono
-        font.pixelSize: 10
-        font.letterSpacing: 2
+        font.pixelSize: 11
+        font.letterSpacing: 0.9
     }
 
     component Plain: Text {
@@ -544,7 +544,7 @@ Item {
         lineHeight: 1.25
     }
 
-    component Pill: Rectangle {
+    component Pill: Plate {
         id: pill
 
         property string label: ""
@@ -571,8 +571,8 @@ Item {
             text: pill.label
             color: pill.danger || pill.hot ? Theme.alert : Theme.ink
             font.family: Theme.mono
-            font.pixelSize: 10
-            font.letterSpacing: 1
+            font.pixelSize: 11
+            font.letterSpacing: 0.4
         }
 
         MouseArea {
@@ -616,7 +616,7 @@ Item {
         width: size
         height: size
 
-        Rectangle {
+        Plate {
             anchors.fill: parent
             visible: picture.status !== Image.Ready
             color: Theme.tint(Theme.ink, 0.05)
@@ -649,7 +649,7 @@ Item {
     }
 
     // a square to tick
-    component Tick: Rectangle {
+    component Tick: Plate {
         property bool on: false
 
         width: 16
@@ -858,7 +858,7 @@ Item {
             Repeater {
                 model: [["apps", "APPS"], ["mine", "YOU INSTALLED"], ["unused", "UNUSED"], ["all", "EVERYTHING"]]
 
-                delegate: Rectangle {
+                delegate: Plate {
                     id: scopeTile
 
                     required property var modelData
@@ -875,21 +875,13 @@ Item {
                         ColorAnimation { duration: Theme.tFast }
                     }
 
-                    Rectangle {
-                        visible: scopeTile.on
-                        anchors.bottom: parent.bottom
-                        width: parent.width
-                        height: 2
-                        color: Theme.accent
-                    }
-
                     Caption {
                         x: 14
                         y: 12
                         width: parent.width - 28
                         elide: Text.ElideRight
                         text: scopeTile.modelData[1]
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                         color: scopeTile.on ? Theme.ink : Theme.inkMute
                     }
 
@@ -916,7 +908,7 @@ Item {
                         text: panel.loaded ? panel.bytes(panel.sizes[scopeTile.key] || 0) : ""
                         color: Theme.inkMute
                         font.family: Theme.mono
-                        font.pixelSize: 10
+                        font.pixelSize: 11
                     }
 
                     MouseArea {
@@ -940,7 +932,7 @@ Item {
             width: parent.width
             height: 36
 
-            Rectangle {
+            Plate {
                 anchors.left: parent.left
                 anchors.right: orderSwitch.left
                 anchors.rightMargin: 12
@@ -1036,8 +1028,8 @@ Item {
                 text: "TICK ALL"
                 color: tickAllMouse.containsMouse ? Theme.ink : Theme.accent
                 font.family: Theme.mono
-                font.pixelSize: 10
-                font.letterSpacing: 2
+                font.pixelSize: 11
+                font.letterSpacing: 0.9
 
                 MouseArea {
                     id: tickAllMouse
@@ -1079,7 +1071,7 @@ Item {
             reuseItems: true
             cacheBuffer: 320
 
-            delegate: Rectangle {
+            delegate: Plate {
                 id: pkgRow
 
                 required property var modelData
@@ -1202,7 +1194,7 @@ Item {
                 }
 
                 // only what is worth a mark: FLATPAK, UNUSED, PROTECTED
-                Rectangle {
+                Plate {
                     id: pkgTag
 
                     readonly property string kind: pkgRow.locked ? "protected" : pkgRow.modelData.kind === "flatpak" ? "flatpak"
@@ -1228,8 +1220,8 @@ Item {
                         text: pkgTag.kind.toUpperCase()
                         color: pkgTag.tone
                         font.family: Theme.mono
-                        font.pixelSize: 9
-                        font.letterSpacing: 1
+                        font.pixelSize: 10
+                        font.letterSpacing: 0.4
                     }
                 }
 
@@ -1261,7 +1253,7 @@ Item {
                         text: panel.order === "newest" ? panel.bytes(pkgRow.modelData.size) : panel.age(pkgRow.modelData.installed)
                         color: Theme.inkMute
                         font.family: Theme.mono
-                        font.pixelSize: 10
+                        font.pixelSize: 11
                     }
 
                     Rectangle {
@@ -1333,7 +1325,7 @@ Item {
                 spacing: 24
 
                 // back, and what this is about
-                Rectangle {
+                Plate {
                     id: hero
 
                     width: parent.width
@@ -1342,11 +1334,6 @@ Item {
                     border.width: 1
                     border.color: panel.done ? Theme.tint(Theme.good, 0.5) : Theme.line
 
-                    Rectangle {
-                        width: 3
-                        height: parent.height
-                        color: panel.done ? Theme.good : Theme.accent
-                    }
 
                     Row {
                         id: heroIcons
@@ -1483,7 +1470,7 @@ Item {
                 }
 
                 // protected: never here
-                Rectangle {
+                Plate {
                     visible: panel.plan !== null && panel.plan.protected !== undefined
                              && panel.plan.protected.length > 0
                     width: parent.width
@@ -1660,7 +1647,7 @@ Item {
                         Repeater {
                             model: panel.plan && panel.plan.files ? panel.plan.files : []
 
-                            delegate: Rectangle {
+                            delegate: Plate {
                                 id: fileRow
 
                                 required property var modelData

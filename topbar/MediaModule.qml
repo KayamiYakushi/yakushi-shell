@@ -19,6 +19,11 @@ Item {
     readonly property bool inlineBars: media.config.visualizer === "always" && media.playing
 
     implicitWidth: row.implicitWidth
+
+    Behavior on implicitWidth {
+        NumberAnimation { duration: Theme.tMid; easing.type: Theme.ease }
+    }
+
     implicitHeight: barHeight
     height: barHeight
 
@@ -40,6 +45,10 @@ Item {
             color: m.hovered || m.active ? Theme.accent : Theme.inkSoft
             font.family: Theme.glyphs
             font.pixelSize: 13
+
+            Behavior on color {
+                ColorAnimation { duration: Theme.tFast }
+            }
         }
 
         Text {

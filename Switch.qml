@@ -1,58 +1,55 @@
 import QtQuick
 
-// Square-cornered on/off switch with an ON/OFF label, matching ToggleRow.
-// The caller owns `checked` and reacts to `toggled`.
+// The on/off switch: a slanted track with a slanted knob, filled with the
+// accent while on. The caller owns `checked` and reacts to `toggled`.
 Item {
     id: sw
 
     property bool checked: false
     property bool available: true
+    property bool still: false          // the row around it takes the clicks (ToggleRow)
+    property bool hot: mouse.containsMouse
 
     signal toggled()
 
-    implicitWidth: stateText.implicitWidth + 10 + track.width
+    implicitWidth: 38
     implicitHeight: 22
     opacity: available ? 1 : 0.4
 
-    Text {
-        id: stateText
-
-        textFormat: Text.PlainText
-        anchors.left: parent.left
-        anchors.verticalCenter: parent.verticalCenter
-        text: sw.checked ? "ON" : "OFF"
-        color: sw.checked ? Theme.accent : Theme.inkSoft
-        font.family: Theme.mono
-        font.pixelSize: 9
-        font.letterSpacing: 2
-    }
-
-    Rectangle {
+    CutBox {
         id: track
 
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        width: 36
-        height: 16
-        color: sw.checked ? Theme.tint(Theme.accent, 0.18) : Theme.groove
-        border.width: 1
-        border.color: sw.checked
-            ? Theme.accent
-            : (mouse.containsMouse ? Theme.lineHot : Theme.line)
+        width: 38
+        height: 18
+        cut: 7
+        cutTopLeft: false
+        cutBottomRight: false
+        fill: sw.checked ? Theme.accent : Theme.tint(Theme.ink, sw.hot ? 0.18 : 0.11)
 
-        Behavior on color {
-            ColorAnimation { duration: Theme.tFast }
+        Behavior on fill {
+            ColorAnimation { duration: Theme.tMid; easing.type: Easing.OutCubic }
         }
 
-        Rectangle {
-            width: 10
-            height: 10
+        CutBox {
+            x: sw.checked ? parent.width - width - 3 : 3
             anchors.verticalCenter: parent.verticalCenter
-            x: 3 + (sw.checked ? parent.width - width - 6 : 0)
-            color: sw.checked ? Theme.accent : Theme.inkSoft
+            width: sw.hot ? 17 : 15
+            height: 12
+            cut: 5
+            cutTopLeft: false
+            cutBottomRight: false
+            fill: sw.checked ? Theme.onAccent : Theme.inkSoft
 
             Behavior on x {
-                NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Theme.tMid; easing.type: Theme.ease }
+            }
+            Behavior on width {
+                NumberAnimation { duration: Theme.tFast; easing.type: Theme.ease }
+            }
+            Behavior on fill {
+                ColorAnimation { duration: Theme.tMid }
             }
         }
     }
@@ -63,7 +60,7 @@ Item {
         anchors.fill: parent
         anchors.margins: -4
         hoverEnabled: true
-        enabled: sw.available
+        enabled: sw.available && !sw.still
         cursorShape: Qt.PointingHandCursor
         onClicked: sw.toggled()
     }

@@ -1,7 +1,7 @@
 import QtQuick
 
-// Bordered header button with an icon and a short label (Reload, Undo...).
-Rectangle {
+// Header button with an icon and a short label (Reload, Undo...).
+Plate {
     id: hb
 
     property string label: ""
@@ -10,15 +10,13 @@ Rectangle {
 
     width: hbRow.implicitWidth + 24
     height: 30
-    color: hbMouse.containsMouse ? Theme.tint(Theme.accent, 0.10) : "transparent"
-    border.width: 1
-    border.color: hbMouse.containsMouse ? Theme.tint(Theme.accent, 0.6) : Theme.line
+    color: hbMouse.containsMouse ? Theme.tint(Theme.accent, 0.16) : Theme.card
 
     Row {
         id: hbRow
 
         anchors.centerIn: parent
-        spacing: 7
+        spacing: 8
 
         Text {
             textFormat: Text.PlainText
@@ -26,7 +24,11 @@ Rectangle {
             text: hb.icon
             color: hbMouse.containsMouse ? Theme.accent : Theme.inkSoft
             font.family: Theme.glyphs
-            font.pixelSize: 12
+            font.pixelSize: 13
+
+            Behavior on color {
+                ColorAnimation { duration: Theme.tFast }
+            }
         }
 
         Text {
@@ -35,8 +37,12 @@ Rectangle {
             text: hb.label
             color: hbMouse.containsMouse ? Theme.ink : Theme.inkSoft
             font.family: Theme.mono
-            font.pixelSize: 9
-            font.letterSpacing: 1
+            font.pixelSize: 10
+            font.letterSpacing: 0.6
+
+            Behavior on color {
+                ColorAnimation { duration: Theme.tFast }
+            }
         }
     }
 

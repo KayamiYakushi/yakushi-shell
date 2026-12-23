@@ -265,7 +265,7 @@ Item {
                     return list
                 }
 
-                delegate: Rectangle {
+                delegate: Plate {
                     id: block
 
                     required property var modelData
@@ -330,7 +330,7 @@ Item {
                             font.family: Theme.mono
                             font.pixelSize: 12
                             font.bold: true
-                            font.letterSpacing: 2
+                            font.letterSpacing: 0.9
                         }
 
                         Text {
@@ -408,7 +408,7 @@ Item {
                         Repeater {
                             model: block.open ? block.modelData.options : []
 
-                            delegate: Rectangle {
+                            delegate: Plate {
                                 id: chip
 
                                 required property var modelData
@@ -460,7 +460,7 @@ Item {
                                         text: chip.modelData.path || ""
                                         color: Theme.inkSoft
                                         font.family: Theme.mono
-                                        font.pixelSize: 10
+                                        font.pixelSize: 11
                                     }
                                 }
 
@@ -491,7 +491,7 @@ Item {
                 wrapMode: Text.WordWrap
                 color: Theme.inkSoft
                 font.family: Theme.mono
-                font.pixelSize: 10
+                font.pixelSize: 11
             }
 
             Item {

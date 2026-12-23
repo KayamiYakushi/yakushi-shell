@@ -476,11 +476,11 @@ Item {
         textFormat: Text.PlainText
         color: Theme.inkMute
         font.family: Theme.mono
-        font.pixelSize: 10
-        font.letterSpacing: 2
+        font.pixelSize: 11
+        font.letterSpacing: 0.9
     }
 
-    component Chip: Rectangle {
+    component Chip: Plate {
         id: chip
 
         property string label: ""
@@ -503,8 +503,8 @@ Item {
             text: chip.label
             color: chip.on ? Theme.ink : Theme.inkSoft
             font.family: Theme.mono
-            font.pixelSize: 10
-            font.letterSpacing: 1.5
+            font.pixelSize: 11
+            font.letterSpacing: 0.7
         }
 
         MouseArea {
@@ -517,7 +517,7 @@ Item {
         }
     }
 
-    component ActButton: Rectangle {
+    component ActButton: Plate {
         id: act
 
         property string key: ""
@@ -543,8 +543,8 @@ Item {
             text: act.armedHere ? "CLICK AGAIN" : act.label
             color: act.danger || act.armedHere ? Theme.alert : Theme.ink
             font.family: Theme.mono
-            font.pixelSize: 10
-            font.letterSpacing: 1
+            font.pixelSize: 11
+            font.letterSpacing: 0.4
         }
 
         MouseArea {
@@ -559,7 +559,7 @@ Item {
     }
 
     // a number on top, its last minute as a line underneath
-    component Tile: Rectangle {
+    component Tile: Plate {
         id: tile
 
         property string label: ""
@@ -781,7 +781,7 @@ Item {
     }
 
     // ---- apps that stopped answering
-    Rectangle {
+    Plate {
         id: banner
 
         visible: page.trouble.length > 0
@@ -837,7 +837,7 @@ Item {
             Repeater {
                 model: page.trouble.slice(0, 3)
 
-                delegate: Rectangle {
+                delegate: Plate {
                     required property var modelData
 
                     width: showText.implicitWidth + 24
@@ -854,8 +854,8 @@ Item {
                         text: page.trouble.length > 1 ? "SHOW " + parent.modelData.name.toUpperCase().slice(0, 14) : "SHOW"
                         color: Theme.ink
                         font.family: Theme.mono
-                        font.pixelSize: 10
-                        font.letterSpacing: 1
+                        font.pixelSize: 11
+                        font.letterSpacing: 0.4
                     }
 
                     MouseArea {
@@ -891,7 +891,7 @@ Item {
             onChose: key => page.scope = key
         }
 
-        Rectangle {
+        Plate {
             id: searchBox
 
             anchors.left: scopes.right
@@ -1003,8 +1003,8 @@ Item {
                     text: (colTitle.on && !colTitle.isName ? "▾ " : "") + colTitle.modelData[1] + (colTitle.on && colTitle.isName ? " ▴" : "")
                     color: colTitle.on ? Theme.accent : colMouse.containsMouse ? Theme.ink : Theme.inkMute
                     font.family: Theme.mono
-                    font.pixelSize: 10
-                    font.letterSpacing: 2
+                    font.pixelSize: 11
+                    font.letterSpacing: 0.9
                     font.bold: colTitle.on
                 }
 
@@ -1046,7 +1046,7 @@ Item {
             id: listHover
         }
 
-        delegate: Rectangle {
+        delegate: Plate {
             id: line
 
             required property string key
@@ -1080,12 +1080,6 @@ Item {
             }
 
             // picked: an accent edge on the left
-            Rectangle {
-                visible: line.picked
-                width: 2
-                height: parent.height
-                color: Theme.accent
-            }
 
             // a thread line down the open group
             Rectangle {
@@ -1163,7 +1157,7 @@ Item {
             }
 
             // NOT RESPONDING / STUCK / PAUSED / ENDED / BUSY
-            Rectangle {
+            Plate {
                 id: tag
 
                 readonly property bool bad: line.flag === "anr" || line.flag === "stuck"
@@ -1186,8 +1180,8 @@ Item {
                     text: page.flagText(line.flag)
                     color: tag.bad ? Theme.alert : Theme.inkSoft
                     font.family: Theme.mono
-                    font.pixelSize: 9
-                    font.letterSpacing: 1
+                    font.pixelSize: 10
+                    font.letterSpacing: 0.4
                 }
             }
 
@@ -1272,7 +1266,7 @@ Item {
     // ------------------------------------------------------------------
     // The drawer: the picked process, why it runs, and what you can do
     // ------------------------------------------------------------------
-    Rectangle {
+    Plate {
         id: drawer
 
         readonly property var facts: page.info && page.info.facts ? page.info.facts : null
@@ -1344,7 +1338,7 @@ Item {
                 font.pixelSize: 11
             }
 
-            Rectangle {
+            Plate {
                 id: closeButton
 
                 anchors.right: parent.right
@@ -1517,7 +1511,7 @@ Item {
                 }
 
                 // why it is tagged
-                Rectangle {
+                Plate {
                     readonly property bool bad: page.selectedFlag === "anr" || page.selectedFlag === "stuck"
 
                     visible: page.selectedFlag !== ""
@@ -1569,7 +1563,7 @@ Item {
 
                             Caption {
                                 text: parent.modelData[0]
-                                font.pixelSize: 9
+                                font.pixelSize: 10
                             }
 
                             Text {

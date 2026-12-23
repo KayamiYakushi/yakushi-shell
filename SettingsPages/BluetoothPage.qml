@@ -240,7 +240,7 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         color: Theme.accent
         font.family: Theme.mono
-        font.pixelSize: 10
+        font.pixelSize: 11
     }
 
     // big glyph + two lines, for "no adapter" / "off" / "nothing found"
@@ -269,7 +269,7 @@ Item {
             color: Theme.inkSoft
             font.family: Theme.mono
             font.pixelSize: 11
-            font.letterSpacing: 1
+            font.letterSpacing: 0.4
         }
 
         Text {
@@ -279,7 +279,7 @@ Item {
             text: parent.hint
             color: Theme.inkMute
             font.family: Theme.mono
-            font.pixelSize: 9
+            font.pixelSize: 10
         }
     }
 
@@ -300,8 +300,8 @@ Item {
             text: parent.label + "  ·  " + parent.count
             color: Theme.inkSoft
             font.family: Theme.mono
-            font.pixelSize: 10
-            font.letterSpacing: 2
+            font.pixelSize: 11
+            font.letterSpacing: 0.9
         }
 
         Text {
@@ -311,7 +311,7 @@ Item {
             text: parent.hint
             color: Theme.inkMute
             font.family: Theme.mono
-            font.pixelSize: 9
+            font.pixelSize: 10
         }
     }
 
@@ -326,8 +326,8 @@ Item {
             text: parent.key
             color: Theme.inkMute
             font.family: Theme.mono
-            font.pixelSize: 8
-            font.letterSpacing: 2
+            font.pixelSize: 9
+            font.letterSpacing: 0.9
         }
 
         Text {
@@ -337,7 +337,7 @@ Item {
             elide: Text.ElideRight
             color: Theme.ink
             font.family: Theme.mono
-            font.pixelSize: 10
+            font.pixelSize: 11
         }
     }
 
@@ -375,7 +375,7 @@ Item {
             onSettings: host.opened = entry.open ? "" : entry.modelData.address
         }
 
-        Rectangle {
+        Plate {
             visible: entry.open
             width: parent.width
             height: visible ? details.implicitHeight + 28 : 0
@@ -404,8 +404,8 @@ Item {
                         text: "BATTERY"
                         color: Theme.inkMute
                         font.family: Theme.mono
-                        font.pixelSize: 8
-                        font.letterSpacing: 2
+                        font.pixelSize: 9
+                        font.letterSpacing: 0.9
                     }
 
                     Text {
@@ -415,7 +415,7 @@ Item {
                         text: Math.round(entry.modelData.battery * 100) + "%"
                         color: entry.modelData.battery < 0.2 ? Theme.alert : Theme.ink
                         font.family: Theme.mono
-                        font.pixelSize: 10
+                        font.pixelSize: 11
                     }
 
                     Rectangle {
@@ -465,8 +465,8 @@ Item {
                         text: "CONNECT AUTOMATICALLY"
                         color: Theme.inkSoft
                         font.family: Theme.mono
-                        font.pixelSize: 9
-                        font.letterSpacing: 2
+                        font.pixelSize: 10
+                        font.letterSpacing: 0.9
                     }
 
                     Switch {
@@ -492,10 +492,10 @@ Item {
                             : "It connects only when you press CONNECT."
                         color: Theme.inkMute
                         font.family: Theme.mono
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                     }
 
-                    Rectangle {
+                    Plate {
                         id: forgetButton
 
                         anchors.right: parent.right
@@ -513,8 +513,8 @@ Item {
                             text: "FORGET DEVICE"
                             color: Theme.alert
                             font.family: Theme.mono
-                            font.pixelSize: 9
-                            font.letterSpacing: 1
+                            font.pixelSize: 10
+                            font.letterSpacing: 0.4
                         }
 
                         MouseArea {

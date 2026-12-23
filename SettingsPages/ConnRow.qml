@@ -4,7 +4,7 @@ import "../"
 // One row in Settings -> Network / Bluetooth: a glyph, a name, a detail line,
 // a gear that opens its settings and one button (connect / disconnect). A
 // device's battery row has its level there instead.
-Rectangle {
+Plate {
     id: row
 
     property string glyph: ""
@@ -38,7 +38,7 @@ Rectangle {
         id: over
     }
 
-    Rectangle {
+    Plate {
         id: badge
 
         x: 12
@@ -84,7 +84,7 @@ Rectangle {
         elide: Text.ElideRight
         color: row.active ? Theme.accent : Theme.inkMute
         font.family: Theme.mono
-        font.pixelSize: 9
+        font.pixelSize: 10
     }
 
     Row {
@@ -128,7 +128,7 @@ Rectangle {
         }
 
         // settings of this connection
-        Rectangle {
+        Plate {
             visible: row.gear
             anchors.verticalCenter: parent.verticalCenter
             width: 28
@@ -157,7 +157,7 @@ Rectangle {
             }
         }
 
-        Rectangle {
+        Plate {
             visible: row.action !== ""
             anchors.verticalCenter: parent.verticalCenter
             width: label.implicitWidth + 24
@@ -177,8 +177,8 @@ Rectangle {
                 text: row.action
                 color: row.danger ? Theme.alert : Theme.ink
                 font.family: Theme.mono
-                font.pixelSize: 9
-                font.letterSpacing: 1
+                font.pixelSize: 10
+                font.letterSpacing: 0.4
             }
 
             MouseArea {

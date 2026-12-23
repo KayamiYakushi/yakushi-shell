@@ -51,16 +51,16 @@ PanelWindow {
         width: 300
         height: 46
         opacity: osd.up ? 1 : 0
-        scale: osd.up ? 1 : 0.94
+        scale: osd.up ? 1 : 0.97
 
-        Behavior on y { NumberAnimation { duration: Theme.tMid; easing.type: Easing.OutCubic } }
-        Behavior on opacity { NumberAnimation { duration: Theme.tMid; easing.type: Easing.OutCubic } }
-        Behavior on scale { NumberAnimation { duration: Theme.tMid; easing.type: Easing.OutCubic } }
+        Behavior on y { NumberAnimation { duration: Theme.tMid; easing.type: Theme.ease } }
+        Behavior on opacity { NumberAnimation { duration: Theme.tMid; easing.type: Theme.ease } }
+        Behavior on scale { NumberAnimation { duration: Theme.tMid; easing.type: Theme.ease } }
 
         CutBox {
             anchors.fill: parent
-            fill: "#eb050505"
-            stroke: "#12ffffff"
+            fill: "#ee08080a"
+            stroke: "#0fffffff"
         }
 
         // speaker: inset evenly from the pill, its cuts parallel to the
@@ -97,11 +97,10 @@ PanelWindow {
             x: dot.x + dot.width + 14
             y: (pill.height - height) / 2
             width: readout.x - x - 12
-            height: 8
-            trackColor: "#1affffff"
+            height: 5
             value: Math.max(0, Math.min(1, osd.level))
 
-            Behavior on value { NumberAnimation { duration: 100 } }
+            Behavior on value { NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic } }
         }
 
         Text {

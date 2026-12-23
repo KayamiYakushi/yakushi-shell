@@ -74,13 +74,13 @@ Item {
             n.dismiss()
     }
 
-    implicitHeight: content.implicitHeight + 28
+    implicitHeight: content.implicitHeight + 32
 
     // ---- slide in from the right
     property real arrive: 0
     Component.onCompleted: arrive = 1
     Behavior on arrive {
-        NumberAnimation { duration: Theme.tMid + 40; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: Theme.tSlow; easing.type: Theme.ease }
     }
     opacity: arrive
     transform: Translate { x: (1 - card.arrive) * 48 }
@@ -106,8 +106,8 @@ Item {
     // ---- shape
     CutBox {
         anchors.fill: parent
-        fill: "#eb050505"
-        stroke: card.critical ? Theme.tint(Theme.alert, 0.6) : Theme.tint(Theme.ink, 0.12)
+        fill: "#ee08080a"
+        stroke: card.critical ? Theme.tint(Theme.alert, 0.4) : Theme.tint(Theme.ink, 0.07)
         cutTopLeft: false
         cutBottomRight: false
     }
@@ -137,10 +137,10 @@ Item {
     Column {
         id: content
 
-        x: 16
-        y: 14
-        width: card.width - 32
-        spacing: 6
+        x: 18
+        y: 16
+        width: card.width - 36
+        spacing: 7
 
         // header: icon, APP 通知, close
         Item {
@@ -175,8 +175,8 @@ Item {
                     text: (card.plain(card.n ? card.n.appName : "") || "Notification").toUpperCase()
                     color: card.critical ? Theme.alert : Theme.inkSoft
                     font.family: Theme.mono
-                    font.pixelSize: 9
-                    font.letterSpacing: 2
+                    font.pixelSize: 10
+                    font.letterSpacing: 0.6
                 }
 
                 Text {
@@ -185,8 +185,8 @@ Item {
                     text: "通知"
                     color: Theme.inkMute
                     font.family: "Noto Sans CJK JP"
-                    font.pixelSize: 9
-                    font.letterSpacing: 2
+                    font.pixelSize: 10
+                    font.letterSpacing: 0.9
                 }
             }
 
@@ -220,7 +220,7 @@ Item {
             text: card.plain(card.n ? card.n.summary : "")
             color: Theme.ink
             font.family: Theme.mono
-            font.pixelSize: 12
+            font.pixelSize: 13
             font.bold: true
             wrapMode: Text.Wrap
             maximumLineCount: 2
@@ -235,7 +235,7 @@ Item {
             color: Theme.inkSoft
             font.family: Theme.mono
             font.pixelSize: 11
-            lineHeight: 1.15
+            lineHeight: 1.25
             wrapMode: Text.Wrap
             maximumLineCount: 4
             elide: Text.ElideRight
@@ -246,21 +246,19 @@ Item {
             width: parent.width
             visible: card.buttons.length > 0
             spacing: 6
-            topPadding: 2
+            topPadding: 4
 
             Repeater {
                 model: card.buttons
 
-                Rectangle {
+                Plate {
                     id: button
 
                     required property var modelData
 
-                    width: label.implicitWidth + 20
-                    height: 22
-                    color: buttonMouse.containsMouse ? Theme.tint(Theme.accent, 0.12) : Theme.tint(Theme.ink, 0.045)
-                    border.width: 1
-                    border.color: buttonMouse.containsMouse ? Theme.tint(Theme.accent, 0.7) : Theme.tint(Theme.ink, 0.08)
+                    width: label.implicitWidth + 24
+                    height: 26
+                    color: buttonMouse.containsMouse ? Theme.tint(Theme.accent, 0.2) : Theme.cardHot
 
                     Text {
                         id: label
@@ -270,8 +268,8 @@ Item {
                         text: card.plain(button.modelData.text).toUpperCase()
                         color: buttonMouse.containsMouse ? Theme.ink : Theme.inkSoft
                         font.family: Theme.mono
-                        font.pixelSize: 9
-                        font.letterSpacing: 1
+                        font.pixelSize: 10
+                        font.letterSpacing: 0.4
                     }
 
                     MouseArea {
@@ -289,7 +287,7 @@ Item {
         // time left
         SlantBar {
             width: parent.width
-            height: 3
+            height: 2
             visible: card.lifetime > 0
             value: card.remaining
             trackColor: Theme.tint(Theme.ink, 0.06)

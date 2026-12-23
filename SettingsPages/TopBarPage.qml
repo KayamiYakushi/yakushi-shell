@@ -263,7 +263,7 @@ Item {
                     z: held ? 2 : 1
 
                     // the row in your hand: a light tint and an accent bar
-                    Rectangle {
+                    Plate {
                         anchors.fill: parent
                         color: moduleRow.held ? Theme.tint(Theme.accent, 0.10)
                             : grip.containsMouse ? Theme.tint(Theme.ink, 0.04) : "transparent"
@@ -272,12 +272,6 @@ Item {
                             ColorAnimation { duration: Theme.tFast }
                         }
 
-                        Rectangle {
-                            visible: moduleRow.held
-                            width: 3
-                            height: parent.height
-                            color: Theme.accent
-                        }
                     }
 
                     Text {
@@ -352,8 +346,8 @@ Item {
                     text: "Music visualizer"
                     color: Theme.ink
                     font.family: Theme.mono
-                    font.pixelSize: 12
-                    font.letterSpacing: 1
+                    font.pixelSize: 13
+                    font.letterSpacing: 0.3
                 }
 
                 Segmented {

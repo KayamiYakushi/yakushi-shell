@@ -203,7 +203,7 @@ Item {
                         { key: "sharp", name: "SHARP" }
                     ]
 
-                    delegate: Rectangle {
+                    delegate: Plate {
                         id: cornerCard
 
                         required property var modelData
@@ -244,7 +244,7 @@ Item {
                                 color: cornerCard.selected ? Theme.ink : Theme.inkSoft
                                 font.family: Theme.mono
                                 font.pixelSize: 11
-                                font.letterSpacing: 2
+                                font.letterSpacing: 0.9
                             }
                         }
 
@@ -394,8 +394,8 @@ Item {
                     text: "Border colour"
                     color: Theme.ink
                     font.family: Theme.mono
-                    font.pixelSize: 12
-                    font.letterSpacing: 1
+                    font.pixelSize: 13
+                    font.letterSpacing: 0.3
                 }
 
                 Row {
@@ -403,7 +403,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 8
 
-                    Rectangle {
+                    Plate {
                         readonly property bool selected: page.borderColor === "accent"
 
                         width: accentLabel.implicitWidth + 34
@@ -433,8 +433,8 @@ Item {
                                 text: "ACCENT"
                                 color: parent.parent.selected ? Theme.ink : Theme.inkSoft
                                 font.family: Theme.mono
-                                font.pixelSize: 10
-                                font.letterSpacing: 1
+                                font.pixelSize: 11
+                                font.letterSpacing: 0.4
                             }
                         }
 
@@ -452,7 +452,7 @@ Item {
                         }
                     }
 
-                    Rectangle {
+                    Plate {
                         id: borderHexField
 
                         readonly property bool selected: page.borderColor !== "accent"
@@ -491,7 +491,7 @@ Item {
                             selectionColor: Theme.tint(Theme.accent, 0.4)
                             font.family: Theme.mono
                             font.pixelSize: 11
-                            font.letterSpacing: 1
+                            font.letterSpacing: 0.4
                             selectByMouse: true
 
                             Text {

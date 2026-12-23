@@ -61,7 +61,7 @@ Column {
         color: Theme.inkSoft
         font.family: Theme.mono
         font.pixelSize: 11
-        font.letterSpacing: 2
+        font.letterSpacing: 0.9
     }
 
     ToggleRow {
@@ -87,7 +87,7 @@ Column {
             : "Off: nothing you copy is kept."
         color: Theme.inkMute
         font.family: Theme.mono
-        font.pixelSize: 10
+        font.pixelSize: 11
         lineHeight: 1.2
     }
 }

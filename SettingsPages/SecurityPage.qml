@@ -411,7 +411,7 @@ Item {
     // ------------------------------------------------------------------
     // Pieces
     // ------------------------------------------------------------------
-    component Chip: Rectangle {
+    component Chip: Plate {
         id: chip
 
         property string label: ""
@@ -436,8 +436,8 @@ Item {
             text: chip.label
             color: chip.on ? Theme.ink : Theme.inkSoft
             font.family: Theme.mono
-            font.pixelSize: 10
-            font.letterSpacing: 1
+            font.pixelSize: 11
+            font.letterSpacing: 0.4
             font.bold: chip.on
         }
 
@@ -452,7 +452,7 @@ Item {
         }
     }
 
-    component Button: Rectangle {
+    component Button: Plate {
         id: btn
 
         property string key: ""
@@ -480,8 +480,8 @@ Item {
             text: btn.armedHere ? "CLICK AGAIN" : btn.label
             color: btn.danger || btn.armedHere ? Theme.alert : Theme.ink
             font.family: Theme.mono
-            font.pixelSize: 10
-            font.letterSpacing: 1
+            font.pixelSize: 11
+            font.letterSpacing: 0.4
         }
 
         MouseArea {
@@ -530,7 +530,7 @@ Item {
             font.family: Theme.mono
             font.pixelSize: 11
             font.bold: true
-            font.letterSpacing: 2.5
+            font.letterSpacing: 1
         }
 
         Text {
@@ -540,7 +540,7 @@ Item {
             text: parent.side
             color: Theme.inkMute
             font.family: Theme.mono
-            font.pixelSize: 10
+            font.pixelSize: 11
         }
 
         Rectangle {
@@ -566,7 +566,7 @@ Item {
         width: parent ? parent.width : 0
         height: Math.max(70, srCol.implicitHeight + 32)
 
-        Rectangle {
+        Plate {
             id: badge
 
             anchors.verticalCenter: parent.verticalCenter
@@ -635,7 +635,7 @@ Item {
     }
 
     // the small boxes under a check (ports, security holes)
-    component Tag: Rectangle {
+    component Tag: Plate {
         property string label: ""
         property bool hot: false
 
@@ -653,12 +653,12 @@ Item {
             text: parent.label
             color: parent.hot ? Theme.alert : Theme.inkSoft
             font.family: Theme.mono
-            font.pixelSize: 10
+            font.pixelSize: 11
         }
     }
 
     // one thing an app reaches outside its sandbox: a click cuts it, or gives it back
-    component Perm: Rectangle {
+    component Perm: Plate {
         id: perm
 
         property var info: ({})
@@ -683,8 +683,8 @@ Item {
             text: perm.info.label || ""
             color: perm.on ? Theme.ink : Theme.inkMute
             font.family: Theme.mono
-            font.pixelSize: 10
-            font.letterSpacing: 0.5
+            font.pixelSize: 11
+            font.letterSpacing: 0.2
             font.strikeout: !perm.on
         }
 
@@ -716,13 +716,6 @@ Item {
         width: parent ? parent.width : 0
         height: 26
 
-        Rectangle {
-            visible: sentry.here || sentryMouse.containsMouse
-            width: 2
-            height: parent.height - 8
-            anchors.verticalCenter: parent.verticalCenter
-            color: sentry.alert ? Theme.alert : Theme.accent
-        }
 
         Text {
             id: sentryVote
@@ -746,9 +739,9 @@ Item {
             text: sentry.name
             color: sentry.here || sentryMouse.containsMouse ? Theme.ink : Theme.inkSoft
             font.family: Theme.mono
-            font.pixelSize: 10
+            font.pixelSize: 11
             font.bold: true
-            font.letterSpacing: 2
+            font.letterSpacing: 0.9
         }
 
         Text {
@@ -849,7 +842,7 @@ Item {
             }
         }
 
-        Rectangle {
+        Plate {
             visible: !passwordAsk.visible
             anchors.fill: parent
             color: page.note !== "" && !page.noteOk ? Theme.tint(Theme.alert, 0.08) : Theme.tint(Theme.accent, 0.06)
@@ -936,9 +929,9 @@ Item {
                     : page.reviewThings > 0 ? page.reviewThings + " TO REVIEW" : "SECURE"
                 color: Theme.ink
                 font.family: Theme.mono
-                font.pixelSize: 9
+                font.pixelSize: 10
                 font.bold: true
-                font.letterSpacing: 1.5
+                font.letterSpacing: 0.7
             }
         }
 
@@ -980,9 +973,9 @@ Item {
                 text: "SHIELD"
                 color: page.tab === 0 ? Theme.ink : Theme.inkSoft
                 font.family: Theme.mono
-                font.pixelSize: 10
+                font.pixelSize: 11
                 font.bold: true
-                font.letterSpacing: 2
+                font.letterSpacing: 0.9
             }
 
             Text {
@@ -1006,7 +999,7 @@ Item {
                 text: page.guard && page.guard.time ? "checked " + page.ago(page.guard.time) : ""
                 color: Theme.inkMute
                 font.family: Theme.mono
-                font.pixelSize: 10
+                font.pixelSize: 11
             }
 
             // the stone under the pointer, in words, on the whole line
@@ -1019,9 +1012,9 @@ Item {
                 text: page.stoneAt >= 0 ? page.stones[page.stoneAt].title.toUpperCase() + "  ·  " + page.stones[page.stoneAt].say : ""
                 color: Theme.ink
                 font.family: Theme.mono
-                font.pixelSize: 10
+                font.pixelSize: 11
                 font.bold: true
-                font.letterSpacing: 1
+                font.letterSpacing: 0.4
             }
 
             Repeater {
@@ -1060,7 +1053,7 @@ Item {
                         text: stone.modelData.k
                         color: stone.modelData.mood === "bad" ? Theme.alert : stoneMouse.containsMouse ? Theme.ink : Theme.inkSoft
                         font.family: Theme.mono
-                        font.pixelSize: 8
+                        font.pixelSize: 9
                         fontSizeMode: Text.HorizontalFit
                         minimumPixelSize: 6
                     }
@@ -1298,7 +1291,7 @@ Item {
                     visible: running || failed
                     height: visible ? upCol.implicitHeight + 28 : 0
 
-                    Rectangle {
+                    Plate {
                         x: 54
                         y: 6
                         width: parent.width - 54
@@ -1328,8 +1321,8 @@ Item {
                                 text: page.up ? page.up.phase.toUpperCase() : ""
                                 color: Theme.ink
                                 font.family: Theme.mono
-                                font.pixelSize: 10
-                                font.letterSpacing: 2
+                                font.pixelSize: 11
+                                font.letterSpacing: 0.9
                             }
 
                             Text {
@@ -1339,7 +1332,7 @@ Item {
                                 text: page.up && page.up.total > 0 ? page.up.n + " / " + page.up.total : ""
                                 color: Theme.inkSoft
                                 font.family: Theme.mono
-                                font.pixelSize: 10
+                                font.pixelSize: 11
                             }
                         }
 
@@ -1396,7 +1389,7 @@ Item {
                                 text: modelData
                                 color: /^error/.test(modelData) ? Theme.alert : Theme.inkMute
                                 font.family: Theme.mono
-                                font.pixelSize: 10
+                                font.pixelSize: 11
                             }
                         }
 
@@ -1408,7 +1401,7 @@ Item {
                             text: "You can close Settings: the update goes on, and this page shows it again when you come back."
                             color: Theme.inkMute
                             font.family: Theme.mono
-                            font.pixelSize: 10
+                            font.pixelSize: 11
                         }
                     }
                 }
@@ -1614,7 +1607,7 @@ Item {
                     Repeater {
                         model: page.guard ? page.guard.changes : []
 
-                        Rectangle {
+                        Plate {
                             id: change
 
                             required property var modelData
@@ -1626,11 +1619,6 @@ Item {
                             border.width: 1
                             border.color: change.gone ? Theme.line : Theme.tint(Theme.alert, 0.3)
 
-                            Rectangle {
-                                width: 2
-                                height: parent.height
-                                color: change.gone ? Theme.inkMute : Theme.alert
-                            }
 
                             Text {
                                 textFormat: Text.PlainText
@@ -1705,7 +1693,7 @@ Item {
                 }
 
                 // the log: when, what, the command
-                Rectangle {
+                Plate {
                     visible: page.logRows.length > 0
                     width: parent.width
                     height: visible ? logCol.implicitHeight + 2 : 0
@@ -1723,7 +1711,7 @@ Item {
                         Repeater {
                             model: page.showAllLog ? page.logRows : page.logRows.slice(0, 5)
 
-                            delegate: Rectangle {
+                            delegate: Plate {
                                 id: logRow
 
                                 required property var modelData
@@ -1743,7 +1731,7 @@ Item {
                                     text: page.clock(logRow.modelData.time)
                                     color: Theme.inkMute
                                     font.family: Theme.mono
-                                    font.pixelSize: 10
+                                    font.pixelSize: 11
                                 }
 
                                 Tag {
@@ -1773,7 +1761,7 @@ Item {
                         }
 
                         // show the rest
-                        Rectangle {
+                        Plate {
                             visible: page.logRows.length > 5
                             width: logCol.width
                             height: 34
@@ -1791,8 +1779,8 @@ Item {
                                 text: page.showAllLog ? "SHOW LESS" : "SHOW ALL " + page.logRows.length
                                 color: moreMouse.containsMouse ? Theme.ink : Theme.accent
                                 font.family: Theme.mono
-                                font.pixelSize: 10
-                                font.letterSpacing: 2
+                                font.pixelSize: 11
+                                font.letterSpacing: 0.9
                             }
 
                             MouseArea {
@@ -2001,7 +1989,7 @@ Item {
                 text: "Nothing here runs in the background. The guard checks once at login and tells you only what is serious."
                 color: Theme.inkMute
                 font.family: Theme.mono
-                font.pixelSize: 10
+                font.pixelSize: 11
             }
         }
     }

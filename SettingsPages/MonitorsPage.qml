@@ -481,11 +481,11 @@ Item {
         color: Theme.inkSoft
         font.family: Theme.mono
         font.pixelSize: 11
-        font.letterSpacing: 2
+        font.letterSpacing: 0.9
     }
 
     // Selectable pill (resolution, reload rate, scale)
-    component Chip: Rectangle {
+    component Chip: Plate {
         id: chip
 
         property string label: ""
@@ -515,7 +515,7 @@ Item {
             text: chip.label
             color: chip.selected ? Theme.ink : Theme.inkSoft
             font.family: Theme.mono
-            font.pixelSize: 10
+            font.pixelSize: 11
         }
 
         // Small dot marks the mode currently in use
@@ -539,7 +539,7 @@ Item {
         }
     }
 
-    component Act: Rectangle {
+    component Act: Plate {
         id: act
 
         property string label: ""
@@ -566,8 +566,8 @@ Item {
             text: act.label
             color: act.primary && act.live ? Theme.ink : Theme.inkSoft
             font.family: Theme.mono
-            font.pixelSize: 9
-            font.letterSpacing: 1
+            font.pixelSize: 10
+            font.letterSpacing: 0.4
         }
 
         MouseArea {
@@ -641,7 +641,7 @@ Item {
         text: page.note
         color: page.noteBad ? Theme.alert : Theme.inkSoft
         font.family: Theme.mono
-        font.pixelSize: 9
+        font.pixelSize: 10
         elide: Text.ElideRight
     }
 
@@ -685,11 +685,11 @@ Item {
                     text: "Drag to arrange  ·  snaps to edges"
                     color: Theme.inkMute
                     font.family: Theme.mono
-                    font.pixelSize: 9
+                    font.pixelSize: 10
                 }
             }
 
-            Rectangle {
+            Plate {
                 id: board
 
                 width: parent.width
@@ -725,7 +725,7 @@ Item {
                     Repeater {
                         model: page.displays
 
-                        delegate: Rectangle {
+                        delegate: Plate {
                             id: box
 
                             required property var modelData
@@ -751,10 +751,11 @@ Item {
                             color: selected
                                 ? Theme.tint(Theme.accent, grip.pressed ? 0.22 : 0.15)
                                 : grip.containsMouse ? Theme.tint(Theme.ink, 0.08) : Theme.tint(Theme.ink, 0.045)
+                            // displays touch each other: this line tells them apart
                             border.width: selected ? 2 : 1
                             border.color: selected
                                 ? Theme.accent
-                                : grip.containsMouse ? Theme.tint(Theme.ink, 0.30) : Theme.tint(Theme.ink, 0.16)
+                                : grip.containsMouse ? Theme.tint(Theme.ink, 0.44) : Theme.tint(Theme.ink, 0.28)
 
                             Behavior on color {
                                 ColorAnimation { duration: Theme.tFast }
@@ -796,7 +797,7 @@ Item {
                                         + "  ·  " + page.hz(box.modelData.refreshRate)
                                     color: Theme.inkSoft
                                     font.family: Theme.mono
-                                    font.pixelSize: 10
+                                    font.pixelSize: 11
                                     horizontalAlignment: Text.AlignHCenter
                                     elide: Text.ElideRight
                                 }
@@ -810,7 +811,7 @@ Item {
                                         : box.modelData.x + ", " + box.modelData.y
                                     color: box.selected && page.planDiffers ? Theme.accent : Theme.inkMute
                                     font.family: Theme.mono
-                                    font.pixelSize: 9
+                                    font.pixelSize: 10
                                     horizontalAlignment: Text.AlignHCenter
                                     elide: Text.ElideRight
                                 }
@@ -871,7 +872,7 @@ Item {
                     text: "No displays reported by Hyprland."
                     color: Theme.inkMute
                     font.family: Theme.mono
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                 }
 
             }
@@ -887,7 +888,7 @@ Item {
                     NumberAnimation { duration: Theme.tMid; easing.type: Easing.OutCubic }
                 }
 
-                Rectangle {
+                Plate {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
                     width: planRow.implicitWidth + 24
@@ -916,7 +917,7 @@ Item {
                                 : page.openName + " → " + page.planX + ", " + page.planY
                             color: page.clash !== "" ? Theme.alert : Theme.ink
                             font.family: Theme.mono
-                            font.pixelSize: 10
+                            font.pixelSize: 11
                         }
 
                         Act {
@@ -950,7 +951,7 @@ Item {
                 Repeater {
                     model: page.displays
 
-                    delegate: Rectangle {
+                    delegate: Plate {
                         id: entry
 
                         required property var modelData
@@ -979,7 +980,7 @@ Item {
                             anchors.top: parent.top
                             height: 64
 
-                            Rectangle {
+                            Plate {
                                 id: badge
 
                                 anchors.left: parent.left
@@ -1028,8 +1029,8 @@ Item {
                                         text: "FOCUSED"
                                         color: Theme.accent
                                         font.family: Theme.mono
-                                        font.pixelSize: 8
-                                        font.letterSpacing: 1
+                                        font.pixelSize: 9
+                                        font.letterSpacing: 0.4
                                     }
                                 }
 
@@ -1041,7 +1042,7 @@ Item {
                                         : (entry.mon.make + " " + entry.mon.model).trim()
                                     color: Theme.inkMute
                                     font.family: Theme.mono
-                                    font.pixelSize: 9
+                                    font.pixelSize: 10
                                     elide: Text.ElideRight
                                 }
                             }
@@ -1061,7 +1062,7 @@ Item {
                                         entry.mon.scale.toFixed(2) + "×"
                                     ]
 
-                                    delegate: Rectangle {
+                                    delegate: Plate {
                                         required property string modelData
 
                                         width: pillText.implicitWidth + 16
@@ -1076,7 +1077,7 @@ Item {
                                             text: parent.modelData
                                             color: Theme.inkSoft
                                             font.family: Theme.mono
-                                            font.pixelSize: 9
+                                            font.pixelSize: 10
                                         }
                                     }
                                 }
@@ -1136,7 +1137,7 @@ Item {
 
                             SectionLabel {
                                 text: "RESOLUTION"
-                                font.pixelSize: 9
+                                font.pixelSize: 10
                             }
 
                             Flow {
@@ -1162,7 +1163,7 @@ Item {
 
                             SectionLabel {
                                 text: "REFRESH RATE"
-                                font.pixelSize: 9
+                                font.pixelSize: 10
                             }
 
                             Flow {
@@ -1204,7 +1205,7 @@ Item {
                                         : "This is the current mode."
                                     color: page.modeDiffers ? Theme.ink : Theme.inkMute
                                     font.family: Theme.mono
-                                    font.pixelSize: 9
+                                    font.pixelSize: 10
                                 }
 
                                 Act {
@@ -1218,7 +1219,7 @@ Item {
 
                             SectionLabel {
                                 text: "SCALE"
-                                font.pixelSize: 9
+                                font.pixelSize: 10
                             }
 
                             Flow {
@@ -1247,7 +1248,7 @@ Item {
 
                             SectionLabel {
                                 text: "POSITION"
-                                font.pixelSize: 9
+                                font.pixelSize: 10
                             }
 
                             Row {
@@ -1257,7 +1258,7 @@ Item {
                                 Repeater {
                                     model: ["X", "Y"]
 
-                                    delegate: Rectangle {
+                                    delegate: Plate {
                                         id: field
 
                                         required property string modelData
@@ -1276,7 +1277,7 @@ Item {
                                             text: field.modelData
                                             color: Theme.inkMute
                                             font.family: Theme.mono
-                                            font.pixelSize: 9
+                                            font.pixelSize: 10
                                         }
 
                                         TextInput {
@@ -1291,7 +1292,7 @@ Item {
                                             color: Theme.ink
                                             selectionColor: Theme.tint(Theme.accent, 0.4)
                                             font.family: Theme.mono
-                                            font.pixelSize: 10
+                                            font.pixelSize: 11
                                             selectByMouse: true
                                             validator: IntValidator { bottom: -32768; top: 32768 }
 
@@ -1325,7 +1326,7 @@ Item {
                 text: "DISPLAY TOOLS"
             }
 
-            Rectangle {
+            Plate {
                 width: parent.width
                 height: tools.implicitHeight + 28
                 color: Theme.card
@@ -1366,7 +1367,7 @@ Item {
                         text: "Brightness: no built-in backlight found — external displays are adjusted with their own buttons."
                         color: Theme.inkMute
                         font.family: Theme.mono
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                         wrapMode: Text.WordWrap
                     }
 
@@ -1412,8 +1413,8 @@ Item {
                             text: "WARMER"
                             color: Theme.inkMute
                             font.family: Theme.mono
-                            font.pixelSize: 8
-                            font.letterSpacing: 1
+                            font.pixelSize: 9
+                            font.letterSpacing: 0.4
                         }
 
                         Text {
@@ -1422,8 +1423,8 @@ Item {
                             text: "COOLER"
                             color: Theme.inkMute
                             font.family: Theme.mono
-                            font.pixelSize: 8
-                            font.letterSpacing: 1
+                            font.pixelSize: 9
+                            font.letterSpacing: 0.4
                         }
                     }
                 }

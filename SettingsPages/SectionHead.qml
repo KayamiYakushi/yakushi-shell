@@ -25,7 +25,8 @@ Item {
         color: Theme.inkSoft
         font.family: Theme.mono
         font.pixelSize: 11
-        font.letterSpacing: 2
+        font.bold: true
+        font.letterSpacing: 1
     }
 
     Text {
@@ -40,8 +41,7 @@ Item {
         elide: Text.ElideRight
         color: Theme.inkMute
         font.family: Theme.mono
-        font.pixelSize: 10
-        font.letterSpacing: 1
+        font.pixelSize: 11
     }
 
     Text {
@@ -54,8 +54,8 @@ Item {
         text: head.action
         color: actMouse.containsMouse ? Theme.accent : Theme.inkSoft
         font.family: Theme.mono
-        font.pixelSize: 10
-        font.letterSpacing: 2
+        font.pixelSize: 11
+        font.letterSpacing: 0.6
 
         Behavior on color {
             ColorAnimation { duration: Theme.tFast }

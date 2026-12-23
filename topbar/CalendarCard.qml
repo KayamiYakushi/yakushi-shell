@@ -36,10 +36,6 @@ Item {
         return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
     }
 
-    // black or white, whichever reads on the accent
-    readonly property color onAccent: 0.299 * Theme.accent.r + 0.587 * Theme.accent.g + 0.114 * Theme.accent.b > 0.55
-        ? "#0a0a0a" : "#f5f5f5"
-
     WheelHandler {
         onWheel: event => cal.offset += event.angleDelta.y > 0 ? -1 : 1
     }
@@ -75,7 +71,7 @@ Item {
                     font.family: Theme.mono
                     font.pixelSize: 12
                     font.bold: true
-                    font.letterSpacing: 4
+                    font.letterSpacing: 0.8
                 }
 
                 Text {
@@ -102,7 +98,7 @@ Item {
                 text: (cal.month.getMonth() + 1) + "月"
                 color: Theme.inkMute
                 font.family: "Noto Sans CJK JP"
-                font.pixelSize: 10
+                font.pixelSize: 11
             }
 
             Repeater {
@@ -121,7 +117,11 @@ Item {
                         cut: 5
                         cutTopLeft: false
                         cutBottomRight: false
-                        fill: arrowMouse.containsMouse ? Theme.tint(Theme.ink, 0.08) : "transparent"
+                        fill: Theme.tint(Theme.ink, arrowMouse.containsMouse ? 0.10 : 0)
+
+                        Behavior on fill {
+                            ColorAnimation { duration: Theme.tFast }
+                        }
                     }
 
                     Text {
@@ -166,9 +166,7 @@ Item {
                 text: cal.english.dayName(weekday, Locale.ShortFormat).slice(0, 2).toUpperCase()
                 color: weekday === 0 || weekday === 6 ? Theme.tint(Theme.accent, 0.8) : Theme.inkMute
                 font.family: Theme.mono
-                font.pixelSize: 9
-                font.bold: true
-                font.letterSpacing: 1
+                font.pixelSize: 10
             }
         }
     }
@@ -195,9 +193,9 @@ Item {
                 CutBox {
                     visible: day.isToday
                     anchors.centerIn: parent
-                    width: 26
-                    height: 20
-                    cut: 6
+                    width: 28
+                    height: 22
+                    cut: 7
                     cutTopLeft: false
                     cutBottomRight: false
                     fill: Theme.accent
@@ -207,11 +205,11 @@ Item {
                     anchors.centerIn: parent
                     textFormat: Text.PlainText
                     text: day.modelData.getDate()
-                    color: day.isToday ? cal.onAccent
-                        : !day.inMonth ? Theme.tint(Theme.ink, 0.22)
+                    color: day.isToday ? Theme.onAccent
+                        : !day.inMonth ? Theme.tint(Theme.ink, 0.2)
                         : day.weekend ? Theme.inkSoft : Theme.ink
                     font.family: Theme.mono
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                     font.bold: day.isToday
                 }
             }

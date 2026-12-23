@@ -153,7 +153,7 @@ PanelWindow {
         CutBox {
             anchors.fill: parent
             fill: Theme.surface
-            stroke: win.done ? Theme.accent : Theme.lineHot
+            stroke: win.done ? Theme.tint(Theme.accent, 0.6) : Theme.lineHot
         }
 
         // the pixels around the pointer, enlarged
@@ -244,7 +244,7 @@ PanelWindow {
                 height: 30
                 cut: Theme.cutSmall
                 fill: win.here
-                stroke: Theme.tint(Theme.ink, 0.25)
+                stroke: Theme.tint(Theme.ink, 0.15)
             }
 
             Text {
@@ -255,7 +255,7 @@ PanelWindow {
                 font.family: Theme.mono
                 font.pixelSize: 18
                 font.bold: true
-                font.letterSpacing: 2
+                font.letterSpacing: 0.8
             }
         }
 
@@ -266,9 +266,9 @@ PanelWindow {
             text: win.done ? "COPIED" : "CLICK  ·  COPY"
             color: win.done ? Theme.accent : Theme.inkMute
             font.family: Theme.mono
-            font.pixelSize: 10
+            font.pixelSize: 11
             font.bold: win.done
-            font.letterSpacing: 2
+            font.letterSpacing: 0.6
         }
     }
 }

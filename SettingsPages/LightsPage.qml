@@ -257,7 +257,7 @@ Item {
     // ------------------------------------------------------------------
 
     // a device: glyph, name, what it does, and its lights as a thin strip
-    component Tile: Rectangle {
+    component Tile: Plate {
         id: tile
 
         property string glyph: ""
@@ -314,7 +314,7 @@ Item {
             elide: Text.ElideRight
             color: Theme.inkMute
             font.family: Theme.mono
-            font.pixelSize: 9
+            font.pixelSize: 10
         }
 
         Row {
@@ -348,7 +348,7 @@ Item {
     }
 
     // an effect
-    component Chip: Rectangle {
+    component Chip: Plate {
         id: chip
 
         property string label: ""
@@ -378,8 +378,8 @@ Item {
                 text: chip.label
                 color: chip.on || chipMouse.containsMouse ? Theme.ink : Theme.inkSoft
                 font.family: Theme.mono
-                font.pixelSize: 10
-                font.letterSpacing: 1
+                font.pixelSize: 11
+                font.letterSpacing: 0.4
             }
 
             Text {
@@ -388,7 +388,7 @@ Item {
                 text: chip.count
                 color: Theme.inkMute
                 font.family: Theme.mono
-                font.pixelSize: 10
+                font.pixelSize: 11
             }
         }
 
@@ -472,7 +472,7 @@ Item {
                     color: Theme.inkSoft
                     font.family: Theme.mono
                     font.pixelSize: 11
-                    font.letterSpacing: 1
+                    font.letterSpacing: 0.4
                 }
 
                 SlantBar {
@@ -496,7 +496,7 @@ Item {
                         : "If OpenRGB was only just installed, restart the computer once: only then may it reach the devices."
                     color: Theme.inkMute
                     font.family: Theme.mono
-                    font.pixelSize: 9
+                    font.pixelSize: 10
                 }
 
                 HeaderButton {
@@ -642,7 +642,7 @@ Item {
                             Repeater {
                                 model: page.slots.length
 
-                                delegate: Rectangle {
+                                delegate: Plate {
                                     required property int index
                                     readonly property bool on: Math.min(page.slot, page.slots.length - 1) === index
                                     readonly property string shine: page.slots[index] || ""
@@ -708,7 +708,7 @@ Item {
                                 // the accent first: it is followed when it changes
                                 model: [{ name: "ACCENT", accent: "accent" }].concat(Theme.presets, [{ name: "DARK", accent: "#000000" }])
 
-                                delegate: Rectangle {
+                                delegate: Plate {
                                     id: swatch
 
                                     required property var modelData
@@ -730,7 +730,7 @@ Item {
                                         anchors.centerIn: parent
                                         spacing: 7
 
-                                        Rectangle {
+                                        Plate {
                                             anchors.verticalCenter: parent.verticalCenter
                                             width: 12
                                             height: 12
@@ -745,8 +745,8 @@ Item {
                                             text: swatch.modelData.name
                                             color: swatch.on ? Theme.ink : Theme.inkSoft
                                             font.family: Theme.mono
-                                            font.pixelSize: 10
-                                            font.letterSpacing: 1
+                                            font.pixelSize: 11
+                                            font.letterSpacing: 0.4
                                         }
                                     }
 
@@ -762,7 +762,7 @@ Item {
                             }
                         }
 
-                        Rectangle {
+                        Plate {
                             id: hexField
 
                             property bool invalid: false
@@ -774,7 +774,7 @@ Item {
                             border.width: 1
                             border.color: invalid ? Theme.alert : hexInput.activeFocus ? Theme.accent : Theme.line
 
-                            Rectangle {
+                            Plate {
                                 id: hexSwatch
 
                                 anchors.left: parent.left
@@ -801,7 +801,7 @@ Item {
                                 selectionColor: Theme.tint(Theme.accent, 0.4)
                                 font.family: Theme.mono
                                 font.pixelSize: 11
-                                font.letterSpacing: 1
+                                font.letterSpacing: 0.4
                                 selectByMouse: true
 
                                 onTextEdited: hexField.invalid = false
@@ -933,8 +933,8 @@ Item {
                         text: "Direction"
                         color: Theme.ink
                         font.family: Theme.mono
-                        font.pixelSize: 12
-                        font.letterSpacing: 1
+                        font.pixelSize: 13
+                        font.letterSpacing: 0.3
                     }
 
                     Segmented {
@@ -1050,7 +1050,7 @@ Item {
                                     onActivated: strip.want(strip.wanted - 1)
                                 }
 
-                                Rectangle {
+                                Plate {
                                     width: 56
                                     height: 26
                                     color: Theme.groove

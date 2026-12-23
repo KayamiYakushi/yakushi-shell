@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Io
@@ -476,14 +477,10 @@ Item {
     readonly property bool calm: roughVotes < 2
 
     // ---- a block filling up
-    // The block is a grid of cells about `cell` px wide; `lit` of them are
-    // on, from the bottom up. Each column runs a little ahead of or behind
-    // its neighbours (always the same way), so the top of the fill is
-    // ragged, and the whole of it is still one outline: a skyline. That
-    // outline is then cut along the block's own cut corners.
-    readonly property int cell: 24
-    readonly property var lead: [0.62, 0.10, 0.85, 0.33, 0.00, 0.71, 0.45, 0.95, 0.21,
-                                 0.56, 0.05, 0.80, 0.38, 0.67, 0.15, 0.90, 0.27]
+    // The reading is a sea level: the block fills from the bottom up to a
+    // line of soft swell, higher and shorter once it is rough (荒). The
+    // outline is then cut along the block's own cut corners. It moves only
+    // when a reading changes.
 
     // the part of polygon `pts` where a*x + b*y <= d
     function keep(pts, a, b, d) {
@@ -501,28 +498,21 @@ Item {
         return out
     }
 
-    // outline of the fill of a w x h block with `lit` cells of cols x rows
-    // on; `side` and `cut` as in Voice
-    function fillOutline(w, h, cols, rows, lit, side, cut) {
-        if (lit <= 0 || w <= 0 || h <= 0)
+    // outline of the sea in a w x h block filled to `level` (0..1); `phase`
+    // shifts the swell; `side` and `cut` as in Voice
+    function seaOutline(w, h, level, phase, rough, side, cut) {
+        if (level <= 0 || w <= 0 || h <= 0)
             return []
-        var top = Math.min(rows, Math.ceil(lit / cols) + 2), keys = []
-        for (var c = 0; c < cols; c++)
-            for (var r = 0; r < top; r++)
-                keys.push(Math.round((r + lead[(c + side + 1) % lead.length] * 1.7) * 1000) * 64 + c)
-        keys.sort(function(x, y) { return x - y })
-        var high = []
-        for (c = 0; c < cols; c++)
-            high.push(0)
-        for (var k = 0; k < lit && k < keys.length; k++)
-            high[keys[k] % 64] += 1
-
-        var cw = w / cols, rh = h / rows, pts = [Qt.point(0, h)]
-        for (c = 0; c < cols; c++) {
-            if (c === 0 || high[c] !== high[c - 1])
-                pts.push(Qt.point(c * cw, h - high[c] * rh))
-            if (c === cols - 1 || high[c] !== high[c + 1])
-                pts.push(Qt.point((c + 1) * cw, h - high[c] * rh))
+        // no swell in an empty or a full block
+        var swell = Math.min(rough ? 9 : 6, h * level * 0.4, h * (1 - level) * 0.6)
+        var length = rough ? 90 : 190
+        var pts = [Qt.point(0, h)]
+        var steps = Math.max(8, Math.ceil(w / 8))
+        for (var i = 0; i <= steps; i++) {
+            var x = w * i / steps
+            var y = Math.sin((x / length + phase) * 2 * Math.PI) * 0.7
+                + Math.sin((x / (length * 0.47) + phase * 1.7) * 2 * Math.PI) * 0.3
+            pts.push(Qt.point(x, h * (1 - level) + swell * y))
         }
         pts.push(Qt.point(w, h))
 
@@ -555,33 +545,47 @@ Item {
         readonly property int pad: 20
         readonly property int align: side < 0 ? Text.AlignLeft : side > 0 ? Text.AlignRight : Text.AlignHCenter
 
-        readonly property int cols: Math.max(4, Math.min(60, Math.round(width / page.cell)))
-        readonly property int rows: Math.max(4, Math.round(height / page.cell))
-        // a whole number: the outline is worked out again only when a
-        // cell goes on or off
-        readonly property int lit: voted ? Math.round(Math.min(1, load) * cols * rows) : 0
+        // the level glides to each new reading
+        property real level: voted ? Math.min(1, load) : 0
 
+        Behavior on level {
+            NumberAnimation { duration: Theme.tSlow * 2; easing.type: Easing.InOutCubic }
+        }
+
+        // two swells, the far one fainter and a little higher
         Shape {
             anchors.fill: parent
-            visible: voice.lit > 0
+            visible: voice.level > 0.001
             preferredRendererType: Shape.CurveRenderer
 
             ShapePath {
-                fillColor: Theme.tint(voice.tone, 0.24)
+                fillColor: Theme.tint(voice.tone, 0.10)
                 strokeColor: "transparent"
                 strokeWidth: 0
 
                 PathPolyline {
-                    path: page.fillOutline(voice.width, voice.height, voice.cols, voice.rows,
-                                           voice.lit, voice.side, voice.cut)
+                    path: page.seaOutline(voice.width, voice.height, Math.min(1, voice.level + 0.02), 0.45 + voice.side * 0.2,
+                                          voice.rough, voice.side, voice.cut)
+                }
+            }
+
+            ShapePath {
+                fillColor: Theme.tint(voice.tone, 0.20)
+                strokeColor: "transparent"
+                strokeWidth: 0
+
+                PathPolyline {
+                    path: page.seaOutline(voice.width, voice.height, voice.level, voice.side * 0.3,
+                                          voice.rough, voice.side, voice.cut)
                 }
             }
         }
 
         CutBox {
             anchors.fill: parent
-            fill: Theme.tint(Theme.ink, 0.03)
-            stroke: voice.rough ? Theme.tint(Theme.alert, 0.7) : Theme.tint(Theme.ink, 0.14)
+            z: -1
+            fill: Theme.card
+            stroke: Theme.tint(Theme.alert, voice.rough ? 0.5 : 0)
             cut: voice.cut
             cutTopLeft: voice.side > 0
             cutTopRight: voice.side < 0
@@ -615,7 +619,7 @@ Item {
                 font.family: Theme.mono
                 font.pixelSize: 12
                 font.bold: true
-                font.letterSpacing: 3
+                font.letterSpacing: 1.4
             }
         }
 
@@ -676,8 +680,8 @@ Item {
         property Voice b
 
         antialiasing: rotation !== 0
-        color: !a.voted || !b.voted ? Theme.tint(Theme.ink, 0.14)
-             : a.rough || b.rough ? Theme.alert : Theme.tint(Theme.accent, 0.6)
+        color: !a.voted || !b.voted ? Theme.lineHot
+             : a.rough || b.rough ? Theme.alert : Theme.tint(Theme.accent, 0.5)
     }
 
     Column {
@@ -722,9 +726,9 @@ Item {
                     text: "GUARD"
                     color: Theme.inkSoft
                     font.family: Theme.mono
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                     font.bold: true
-                    font.letterSpacing: 2
+                    font.letterSpacing: 0.9
                 }
 
                 Text {
@@ -735,9 +739,9 @@ Item {
                     color: !page.guardRead ? Theme.inkMute
                          : page.reviewCount > 0 ? Theme.accent : Theme.ink
                     font.family: Theme.mono
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                     font.bold: true
-                    font.letterSpacing: 2
+                    font.letterSpacing: 0.9
                 }
             }
 
@@ -778,16 +782,15 @@ Item {
                 CutBox {
                     width: parent.width
                     height: alarm.open ? parent.height + alarmList.height + 14 : parent.height
-                    fill: Qt.tint(Theme.card, Theme.tint(Theme.alert, alarmMouse.containsMouse ? 0.16 : 0.1))
-                    stroke: Theme.alert
+                    fill: Qt.tint(Theme.solid, Theme.tint(Theme.alert, alarmMouse.containsMouse ? 0.16 : 0.1))
+                    stroke: Theme.tint(Theme.alert, 0.45)
                     cut: Theme.cutSmall
                     cutTopLeft: false
-                    cutTopRight: false
                     cutBottomRight: false
                 }
 
                 // the mark: a solid tile with the exclamation knocked out
-                Rectangle {
+                Plate {
                     id: markTile
 
                     x: 5
@@ -818,9 +821,9 @@ Item {
                     text: "警告   " + page.count(page.alertCount, "ALERT", "ALERTS")
                     color: Theme.alert
                     font.family: Theme.mono
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                     font.bold: true
-                    font.letterSpacing: 2
+                    font.letterSpacing: 0.9
                 }
 
                 Text {
@@ -926,7 +929,7 @@ Item {
             // the pocket: as wide as this under the GPU block, 2 px
             // narrower with every px down
             readonly property real pocket: topWidth - 2 * topCut + 2 * channel
-            readonly property int linkWidth: 5
+            readonly property int linkWidth: 3
 
             // kept in proportion on a wide card: centred, no wider than this
             width: Math.min(parent.width, 800)
@@ -934,28 +937,85 @@ Item {
             height: rowY + sideHeight
 
             // ---- top left: your picture
-            Rectangle {
+            // (a small sibling of the card: two corners cut, a notch on each)
+            Item {
                 id: frame
 
-                x: 3                    // room for the corner ticks: the page clips at x = 0
+                x: 3                    // room for the notches: the page clips at x = 0
                 width: council.cornerHeight
                 height: council.cornerHeight
-                color: Theme.tint(Theme.ink, 0.03)
-                border.width: 1
-                border.color: frameMouse.containsMouse ? Theme.accent : Theme.tint(Theme.ink, 0.18)
-                clip: true
 
-                Image {
-                    id: shot
+                CutBox {
+                    anchors.fill: parent
+                    fill: Theme.card
+                    cut: Theme.cutLarge
+                    cutTopLeft: false
+                    cutBottomRight: false
+                }
+
+                Item {
+                    id: photo
 
                     anchors.fill: parent
-                    anchors.margins: 5
-                    source: page.picture
-                    sourceSize.width: 280
-                    sourceSize.height: 280
-                    fillMode: Image.PreserveAspectCrop
-                    asynchronous: true
-                    cache: false
+                    visible: false
+                    layer.enabled: true
+
+                    Image {
+                        id: shot
+
+                        anchors.fill: parent
+                        source: page.picture
+                        sourceSize.width: 400
+                        sourceSize.height: 400
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                        cache: false
+                    }
+
+                    // CHANGE slides up over its foot
+                    Rectangle {
+                        y: parent.height - (frameMouse.containsMouse ? height : 0)
+                        width: parent.width
+                        height: 30
+                        color: Theme.accent
+
+                        Behavior on y {
+                            NumberAnimation { duration: Theme.tMid; easing.type: Theme.ease }
+                        }
+
+                        Text {
+                            textFormat: Text.PlainText
+                            anchors.centerIn: parent
+                            text: "CHANGE"
+                            color: Theme.onAccent
+                            font.family: Theme.mono
+                            font.pixelSize: 11
+                            font.bold: true
+                            font.letterSpacing: 1
+                        }
+                    }
+                }
+
+                CutBox {
+                    id: photoMask
+
+                    anchors.fill: parent
+                    visible: false
+                    layer.enabled: true
+                    fill: "white"
+                    cut: Theme.cutLarge
+                    cutTopLeft: false
+                    cutBottomRight: false
+                }
+
+                MultiEffect {
+                    anchors.fill: parent
+                    visible: shot.status === Image.Ready
+                    source: photo
+                    maskEnabled: true
+                    maskSource: photoMask
+                    maskThresholdMin: 0.5
+                    maskSpreadAtMin: 1
                 }
 
                 Text {
@@ -966,7 +1026,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: parent.height / 2 - 28
                     text: "+"
-                    color: Theme.inkSoft
+                    color: frameMouse.containsMouse ? Theme.accent : Theme.inkSoft
                     font.family: Theme.mono
                     font.pixelSize: 26
                 }
@@ -980,28 +1040,8 @@ Item {
                     text: "ADD IMAGE"
                     color: Theme.inkSoft
                     font.family: Theme.mono
-                    font.pixelSize: 9
-                    font.letterSpacing: 3
-                }
-
-                Rectangle {
-                    visible: shot.status === Image.Ready && frameMouse.containsMouse
-                    x: 5
-                    y: parent.height - height - 5
-                    width: parent.width - 10
-                    height: 24
-                    color: Theme.accent
-
-                    Text {
-                        textFormat: Text.PlainText
-                        anchors.centerIn: parent
-                        text: "CHANGE ──"
-                        color: page.onAccent
-                        font.family: Theme.mono
-                        font.pixelSize: 9
-                        font.bold: true
-                        font.letterSpacing: 3
-                    }
+                    font.pixelSize: 11
+                    font.letterSpacing: 0.6
                 }
 
                 MouseArea {
@@ -1012,13 +1052,23 @@ Item {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: page.pickPicture()
                 }
-            }
 
-            // corner ticks on the picture
-            Rectangle { x: frame.x - 3; y: frame.y - 3; width: 10; height: 2; color: Theme.accent }
-            Rectangle { x: frame.x - 3; y: frame.y - 3; width: 2; height: 10; color: Theme.accent }
-            Rectangle { x: frame.x + frame.width - 7; y: frame.y + frame.height + 1; width: 10; height: 2; color: Theme.accent }
-            Rectangle { x: frame.x + frame.width + 1; y: frame.y + frame.height - 7; width: 2; height: 10; color: Theme.accent }
+                Repeater {
+                    model: [1, -1]                 // top right, bottom left
+
+                    Rectangle {
+                        required property int modelData
+
+                        width: Theme.cutLarge * Math.SQRT2 + 2
+                        height: 2
+                        x: (modelData > 0 ? frame.width - Theme.cutLarge / 2 : Theme.cutLarge / 2) + modelData * 2.5 - width / 2
+                        y: (modelData > 0 ? Theme.cutLarge / 2 : frame.height - Theme.cutLarge / 2) - modelData * 2.5 - height / 2
+                        rotation: 45
+                        antialiasing: true
+                        color: Theme.accent
+                    }
+                }
+            }
 
             // ---- top right: the facts
             Item {
@@ -1081,16 +1131,15 @@ Item {
                         Text {
                             textFormat: Text.PlainText
                             text: fact.modelData.k
-                            color: Theme.inkSoft
+                            color: Theme.inkMute
                             font.family: Theme.mono
                             font.pixelSize: 10
-                            font.bold: true
-                            font.letterSpacing: 2
+                            font.letterSpacing: 0.6
                         }
 
                         Text {
                             textFormat: Text.PlainText
-                            y: 12
+                            y: 16
                             width: parent.width
                             text: fact.modelData.v
                             elide: Text.ElideRight
@@ -1227,9 +1276,9 @@ Item {
                         text: page.threat ? "ALERT" : page.calm ? "CALM" : "ROUGH"
                         color: Theme.inkSoft
                         font.family: Theme.mono
-                        font.pixelSize: 10
+                        font.pixelSize: 11
                         font.bold: true
-                        font.letterSpacing: 2
+                        font.letterSpacing: 0.9
                     }
                 }
             }

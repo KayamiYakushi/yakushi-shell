@@ -30,7 +30,7 @@ Item {
         textFormat: Text.PlainText
         anchors.left: parent.left
         anchors.top: parent.top
-        width: 22
+        width: 26
         text: slider.icon
         color: slider.tint
         font.family: Theme.glyphs
@@ -45,8 +45,7 @@ Item {
         text: slider.label
         color: Theme.ink
         font.family: Theme.mono
-        font.pixelSize: 12
-        font.letterSpacing: 1
+        font.pixelSize: 13
         elide: Text.ElideRight
     }
 
@@ -57,68 +56,31 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 4
-        height: 16
+        anchors.bottomMargin: 2
+        height: 18
 
-        Rectangle {
+        SliderBar {
             id: groove
 
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            height: 4
-            color: Theme.groove
-            border.width: 1
-            border.color: Theme.line
-        }
+            anchors.fill: parent
+            value: slider.shown
+            tint: slider.tint
+            hot: barMouse.containsMouse
+            held: slider.dragging
 
-        Rectangle {
-            id: level
-
-            anchors.left: groove.left
-            anchors.verticalCenter: groove.verticalCenter
-            width: groove.width * slider.shown
-            height: groove.height
-            radius: groove.radius
-            color: slider.tint
-
-            Behavior on width {
+            Behavior on value {
                 enabled: !slider.dragging
-                NumberAnimation { duration: Theme.tFast }
-            }
-        }
-
-        // soft halo around the filled part
-        Rectangle {
-            x: level.x - 2
-            y: level.y - 2
-            width: level.width + 4
-            height: level.height + 4
-            color: "transparent"
-            border.width: 2
-            border.color: Theme.tint(slider.tint, 0.35)
-        }
-
-        Rectangle {
-            id: knob
-
-            x: level.width - width / 2
-            anchors.verticalCenter: groove.verticalCenter
-            width: 12
-            height: 12
-            color: Theme.ink
-            border.width: 2
-            border.color: slider.tint
-            scale: slider.dragging ? 1.4 : 1
-
-            Behavior on scale {
-                NumberAnimation { duration: Theme.tFast }
+                NumberAnimation { duration: Theme.tMid; easing.type: Theme.ease }
             }
         }
 
         MouseArea {
+            id: barMouse
+
             anchors.fill: parent
             anchors.margins: -6
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
             preventStealing: true
 
             function follow(px) {

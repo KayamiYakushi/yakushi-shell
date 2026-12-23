@@ -56,7 +56,7 @@ Item {
             property real reach: on || preview ? modes.height : modes.tile
 
             Behavior on reach {
-                NumberAnimation { duration: Theme.tMid; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Theme.tMid; easing.type: Theme.ease }
             }
 
             CutBox {
@@ -65,19 +65,13 @@ Item {
                 cut: Theme.cutSmall
                 cutTopLeft: false
                 cutTopRight: false
-                fill: one.on ? Theme.tint(Theme.accent, 0.14)
-                    : one.preview ? Theme.tint(Theme.accent, 0.05) : Theme.tint(Theme.ink, 0.03)
-                stroke: one.refused ? Theme.alert
-                      : one.on ? Theme.tint(Theme.accent, 0.6)
-                      : one.preview ? Theme.tint(Theme.accent, 0.35) : Theme.tint(Theme.ink, 0.14)
-            }
+                fill: one.refused ? Theme.tint(Theme.alert, 0.20)
+                    : one.on ? Theme.tint(Theme.accent, 0.20)
+                    : one.preview ? Theme.tint(Theme.accent, 0.09) : Theme.card
 
-            // the chosen one's accent bar
-            Rectangle {
-                visible: one.on
-                width: parent.width
-                height: 2
-                color: one.refused ? Theme.alert : Theme.accent
+                Behavior on fill {
+                    ColorAnimation { duration: Theme.tFast }
+                }
             }
 
             Text {
@@ -111,7 +105,7 @@ Item {
                     font.family: Theme.mono
                     font.pixelSize: 11
                     font.bold: true
-                    font.letterSpacing: 3
+                    font.letterSpacing: 1.4
 
                     Behavior on opacity {
                         NumberAnimation { duration: Theme.tFast }

@@ -245,7 +245,7 @@ Item {
         color: Theme.line
     }
 
-    Rectangle {
+    Plate {
         id: searchBox
         anchors.top: divider.bottom
         anchors.topMargin: 12
@@ -278,7 +278,7 @@ Item {
             text: KeybindsSearch.placeholder(page.searchLanguages)
             color: Theme.inkMute
             font.family: Theme.mono
-            font.pixelSize: 10
+            font.pixelSize: 11
         }
 
         TextInput {
@@ -291,7 +291,7 @@ Item {
             selectionColor: Theme.accent
             selectedTextColor: Theme.surface
             font.family: Theme.mono
-            font.pixelSize: 10
+            font.pixelSize: 11
             clip: true
 
             onTextChanged: page.rebuildFiltered()
@@ -311,7 +311,7 @@ Item {
             : searchInput.text !== "" && bindsModel.count > 0 && bindsModel.get(0).best ? Theme.accent
             : Theme.inkSoft
         font.family: Theme.mono
-        font.pixelSize: 9
+        font.pixelSize: 10
         elide: Text.ElideRight
     }
 
@@ -326,7 +326,7 @@ Item {
         text: "Ask in your own words, or type keys. The pencil edits a shortcut (Enter saves, Esc cancels); the switch turns one off."
         color: Theme.inkMute
         font.family: Theme.mono
-        font.pixelSize: 9
+        font.pixelSize: 10
         elide: Text.ElideRight
     }
 
@@ -348,7 +348,7 @@ Item {
         flickDeceleration: 3000
         cacheBuffer: 250
 
-        delegate: Rectangle {
+        delegate: Plate {
             id: bindRow
 
             required property string bindId
@@ -423,8 +423,8 @@ Item {
                         + (bindRow.source !== "" ? "  ·  " + bindRow.source : "")
                     color: bindRow.best ? Theme.accent : Theme.inkMute
                     font.family: Theme.mono
-                    font.pixelSize: 8
-                    font.letterSpacing: 1
+                    font.pixelSize: 9
+                    font.letterSpacing: 0.4
                 }
             }
 
@@ -464,13 +464,13 @@ Item {
                                 text: "/"
                                 color: Theme.inkMute
                                 font.family: Theme.mono
-                                font.pixelSize: 9
+                                font.pixelSize: 10
                             }
 
                             Repeater {
                                 model: group.modelData
 
-                                delegate: Rectangle {
+                                delegate: Plate {
                                     required property string modelData
 
                                     width: Math.max(26, capText.implicitWidth + 14)
@@ -498,7 +498,7 @@ Item {
                                         text: parent.modelData
                                         color: Theme.ink
                                         font.family: Theme.mono
-                                        font.pixelSize: 9
+                                        font.pixelSize: 10
                                     }
                                 }
                             }
@@ -506,7 +506,7 @@ Item {
                     }
                 }
 
-                Rectangle {
+                Plate {
                     visible: bindRow.editing
                     anchors.fill: parent
                     color: Theme.surface
@@ -525,7 +525,7 @@ Item {
                         color: Theme.ink
                         selectionColor: Theme.tint(Theme.accent, 0.45)
                         font.family: Theme.mono
-                        font.pixelSize: 10
+                        font.pixelSize: 11
                         clip: true
 
                         onAccepted: {
@@ -559,8 +559,8 @@ Item {
                 text: bindRow.inApp ? "IN APP" : "SET ELSEWHERE"
                 color: Theme.inkMute
                 font.family: Theme.mono
-                font.pixelSize: 8
-                font.letterSpacing: 1
+                font.pixelSize: 9
+                font.letterSpacing: 0.4
             }
 
             Switch {

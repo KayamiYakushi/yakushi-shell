@@ -3,7 +3,7 @@ import "../"
 
 // Your password, asked inside Settings (so no dialog opens behind it).
 // It goes to sudo through a pipe and is cleared from here right away.
-Rectangle {
+Plate {
     id: row
 
     property string label: "PASSWORD"
@@ -83,7 +83,7 @@ Rectangle {
         Repeater {
             model: [["cancel", "CANCEL"], ["ok", row.action]]
 
-            delegate: Rectangle {
+            delegate: Plate {
                 id: b
 
                 required property var modelData
@@ -103,8 +103,8 @@ Rectangle {
                     text: b.modelData[1]
                     color: b.modelData[0] === "ok" ? Theme.alert : Theme.inkSoft
                     font.family: Theme.mono
-                    font.pixelSize: 10
-                    font.letterSpacing: 1
+                    font.pixelSize: 11
+                    font.letterSpacing: 0.4
                 }
 
                 MouseArea {

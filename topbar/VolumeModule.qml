@@ -78,6 +78,10 @@ Item {
             font.family: Theme.glyphs
             font.pixelSize: 13
 
+            Behavior on color {
+                ColorAnimation { duration: Theme.tFast }
+            }
+
             MouseArea {
                 id: iconMouse
 
@@ -107,27 +111,18 @@ Item {
             clip: true
 
             Behavior on width {
-                NumberAnimation { duration: Theme.tMid; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: Theme.tMid; easing.type: Theme.ease }
             }
 
-            SlantBar {
+            SliderBar {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 64
-                height: 5
+                height: 14
                 value: v.level
-                fillColor: v.muted ? Theme.inkSoft : Theme.accent
-
-                // the handle: a short slanted tick
-                CutBox {
-                    x: parent.width * Math.min(1, v.level) - width / 2
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 9
-                    height: 10
-                    cut: 5
-                    cutTopLeft: false
-                    cutBottomRight: false
-                    fill: Theme.ink
-                }
+                tint: v.muted ? Theme.inkSoft : Theme.accent
+                small: true
+                hot: v.hovered
+                held: drag.pressed
             }
 
             MouseArea {

@@ -9,20 +9,28 @@ QtObject {
     property int settingsWidth: 0                  // Settings card size while it is open (0 = default;
     property int settingsHeight: 0                 // never saved: it always opens at the default)
     property color backdrop: Qt.rgba(0, 0, 0, glass)
-    readonly property color surface: "#060606"
-    readonly property color card: "#0e0e0e"
-    readonly property color groove: "#171717"
-    readonly property color line: "#1f1f1f"
-    readonly property color lineHot: "#2b2b2b"
+    // Things on the panel are layers of light, not boxes with a line around
+    // them: a plate is a breath of ink on the glass, a little more under the
+    // pointer. Lines are left for what is chosen (Plate).
+    readonly property color surface: "#08080a"                // solid: menus, text on the accent
+    readonly property color solid: "#101013"                  // solid, one step up: things over a picture
+    readonly property color card: tint(ink, 0.042)
+    readonly property color cardHot: tint(ink, 0.075)
+    readonly property color groove: tint(ink, 0.10)
+    readonly property color line: tint(ink, 0.06)
+    readonly property color lineHot: tint(ink, 0.14)
 
     // ---- ink
     readonly property color ink: "#ffffff"
-    readonly property color inkSoft: "#a6a6a6"
-    readonly property color inkMute: "#707070"
+    readonly property color inkSoft: "#b4b4ba"
+    readonly property color inkMute: "#7f7f88"
 
     // ---- signal colours
     property color accent: "#ffffff"              // Appearance -> Accent
     property color accentAlt: accent
+    // black or white, whichever reads on the accent
+    readonly property color onAccent: 0.299 * accent.r + 0.587 * accent.g + 0.114 * accent.b > 0.55
+        ? "#0a0a0c" : "#f7f7f9"
     readonly property color alert: "#ff2e4d"
     readonly property color good: "#2ee6a0"
 
@@ -55,9 +63,12 @@ QtObject {
     readonly property int cutLarge: 18                // the Settings card
 
     // ---- motion (ms)
-    readonly property int tFast: 120
-    readonly property int tMid: 220
-    readonly property int tSlow: 380
+    // everything eases out along one curve (`ease`), so parts that move
+    // together also land together
+    readonly property int tFast: 160
+    readonly property int tMid: 260
+    readonly property int tSlow: 420
+    readonly property int ease: Easing.OutQuint
 
     // `c` with alpha `a`
     function tint(c, a) {

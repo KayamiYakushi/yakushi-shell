@@ -364,7 +364,7 @@ PanelWindow {
                             color: Theme.inkMute
                             font.family: Theme.mono
                             font.pixelSize: 10
-                            font.letterSpacing: 2
+                            font.letterSpacing: 0.8
                         }
 
                         Image {
@@ -445,7 +445,7 @@ PanelWindow {
                             anchors.fill: parent
                             visible: tile.marked
                             stroke: Theme.accent
-                            strokeWidth: 2
+                            strokeWidth: 1.5
                             cut: tile.cut
                             cutTopLeft: false
                             cutBottomRight: false
@@ -488,7 +488,7 @@ PanelWindow {
                                 color: Theme.ink
                                 font.family: Theme.mono
                                 font.pixelSize: 11
-                                font.letterSpacing: 1.5
+                                font.letterSpacing: 0.5
                             }
                         }
 

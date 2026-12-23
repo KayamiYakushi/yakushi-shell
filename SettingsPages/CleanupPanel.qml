@@ -210,7 +210,7 @@ Item {
                 : "SCAN looks for leftovers of removed programs, old backups and copies, broken links, caches and old packages. Nothing changes until you press CLEAN."
             color: Theme.inkSoft
             font.family: Theme.mono
-            font.pixelSize: 10
+            font.pixelSize: 11
         }
 
         HeaderButton {
@@ -272,7 +272,7 @@ Item {
                 color: Theme.inkSoft
                 font.family: Theme.mono
                 font.pixelSize: 11
-                font.letterSpacing: 2
+                font.letterSpacing: 0.9
             }
 
             Text {
@@ -283,7 +283,7 @@ Item {
                 text: (parent.row.count || 0) + (parent.row.note ? "  ·  " + parent.row.note : "")
                 color: Theme.inkMute
                 font.family: Theme.mono
-                font.pixelSize: 9
+                font.pixelSize: 10
             }
 
             Text {
@@ -294,8 +294,8 @@ Item {
                 text: (groupMouse.containsMouse ? (parent.all ? "UNTICK ALL" : "TICK ALL") : panel.bytes(parent.row.size || 0))
                 color: groupMouse.containsMouse ? Theme.accent : Theme.inkMute
                 font.family: Theme.mono
-                font.pixelSize: 9
-                font.letterSpacing: 1
+                font.pixelSize: 10
+                font.letterSpacing: 0.4
             }
 
             MouseArea {
@@ -320,7 +320,7 @@ Item {
     Component {
         id: itemRow
 
-        Rectangle {
+        Plate {
             id: entry
 
             readonly property var row: parent ? parent.modelData : ({})
@@ -345,7 +345,7 @@ Item {
                 onClicked: panel.setTick(entry.row.id, !entry.on)
             }
 
-            Rectangle {
+            Plate {
                 id: tick
 
                 x: 14
@@ -394,7 +394,7 @@ Item {
                         + (entry.row.kind === "delete" ? "  ·  deleted" : entry.row.kind === "move" ? "  ·  to the Yakushi trash" : "")
                     color: Theme.inkMute
                     font.family: Theme.mono
-                    font.pixelSize: 9
+                    font.pixelSize: 10
                 }
             }
 
@@ -408,7 +408,7 @@ Item {
                 text: panel.bytes(entry.row.size || 0) + (entry.row.partial && entry.row.size ? "+" : "")
                 color: entry.on ? Theme.ink : Theme.inkSoft
                 font.family: Theme.mono
-                font.pixelSize: 10
+                font.pixelSize: 11
             }
 
             Rectangle {
@@ -488,7 +488,7 @@ Item {
                     + (panel.chosenRoot ? "  ·  package steps ask for your password" : "")
             color: panel.noteOk ? Theme.inkSoft : Theme.alert
             font.family: Theme.mono
-            font.pixelSize: 10
+            font.pixelSize: 11
         }
 
         HeaderButton {

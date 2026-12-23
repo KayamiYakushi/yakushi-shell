@@ -11,7 +11,7 @@ Item {
     id: bar
 
     property real value: 0
-    property color trackColor: Theme.tint(Theme.ink, 0.14)
+    property color trackColor: Theme.groove
     property color fillColor: Theme.accent
     property real slant: height
 
@@ -31,5 +31,9 @@ Item {
         cut: bar.slant
         cutTopLeft: false
         cutBottomRight: false
+
+        Behavior on fill {
+            ColorAnimation { duration: Theme.tFast }
+        }
     }
 }

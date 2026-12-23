@@ -5,7 +5,7 @@ import "../"
 // The settings of one connection (Ethernet or Wi-Fi), opened under its row
 // in Settings -> Network: what it uses right now, DNS, the IP address and
 // auto-connect. SAVE sends only what you changed (yakushi-netctl.py apply).
-Rectangle {
+Plate {
     id: panel
 
     required property string uuid
@@ -151,8 +151,8 @@ Rectangle {
         textFormat: Text.PlainText
         color: Theme.inkSoft
         font.family: Theme.mono
-        font.pixelSize: 9
-        font.letterSpacing: 2
+        font.pixelSize: 10
+        font.letterSpacing: 0.9
     }
 
     component Fact: Column {
@@ -166,8 +166,8 @@ Rectangle {
             text: parent.key
             color: Theme.inkMute
             font.family: Theme.mono
-            font.pixelSize: 8
-            font.letterSpacing: 2
+            font.pixelSize: 9
+            font.letterSpacing: 0.9
         }
 
         Text {
@@ -177,11 +177,11 @@ Rectangle {
             elide: Text.ElideRight
             color: Theme.ink
             font.family: Theme.mono
-            font.pixelSize: 10
+            font.pixelSize: 11
         }
     }
 
-    component Chip: Rectangle {
+    component Chip: Plate {
         id: chip
 
         property string label: ""
@@ -204,8 +204,8 @@ Rectangle {
             text: chip.label
             color: chip.on ? Theme.ink : Theme.inkSoft
             font.family: Theme.mono
-            font.pixelSize: 9
-            font.letterSpacing: 1
+            font.pixelSize: 10
+            font.letterSpacing: 0.4
         }
 
         MouseArea {
@@ -218,7 +218,7 @@ Rectangle {
         }
     }
 
-    component Field: Rectangle {
+    component Field: Plate {
         id: field
 
         property alias text: input.text
@@ -255,12 +255,12 @@ Rectangle {
                 text: field.hint
                 color: Theme.inkMute
                 font.family: Theme.mono
-                font.pixelSize: 10
+                font.pixelSize: 11
             }
         }
     }
 
-    component PanelButton: Rectangle {
+    component PanelButton: Plate {
         id: act
 
         property string label: ""
@@ -285,8 +285,8 @@ Rectangle {
             text: act.label
             color: act.danger ? Theme.alert : Theme.ink
             font.family: Theme.mono
-            font.pixelSize: 9
-            font.letterSpacing: 1
+            font.pixelSize: 10
+            font.letterSpacing: 0.4
         }
 
         MouseArea {
@@ -314,7 +314,7 @@ Rectangle {
             text: panel.message !== "" ? panel.message : "Reading the settings..."
             color: Theme.inkSoft
             font.family: Theme.mono
-            font.pixelSize: 10
+            font.pixelSize: 11
         }
 
         // ---- what it uses right now
@@ -346,7 +346,7 @@ Rectangle {
             text: "Not connected now. What you save here is used the next time it connects."
             color: Theme.inkMute
             font.family: Theme.mono
-            font.pixelSize: 9
+            font.pixelSize: 10
         }
 
         Rectangle {
@@ -415,7 +415,7 @@ Rectangle {
                     : panel.dnsList().filter(function(s) { return s.indexOf(":") < 0 }).join("  ·  ") + "  (+ IPv6)"
                 color: Theme.inkMute
                 font.family: Theme.mono
-                font.pixelSize: 9
+                font.pixelSize: 10
             }
         }
 
@@ -518,7 +518,7 @@ Rectangle {
                 text: panel.message !== "" ? panel.message : panel.dirty ? "Not saved yet." : ""
                 color: panel.message !== "" ? Theme.accent : Theme.inkMute
                 font.family: Theme.mono
-                font.pixelSize: 9
+                font.pixelSize: 10
             }
 
             PanelButton {

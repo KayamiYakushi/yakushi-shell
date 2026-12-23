@@ -202,7 +202,7 @@ Item {
             color: Theme.inkSoft
             font.family: Theme.mono
             font.pixelSize: 11
-            font.letterSpacing: 2
+            font.letterSpacing: 0.9
         }
 
         Rectangle {
@@ -282,7 +282,7 @@ Item {
                         text: Qt.locale().toString(new Date(), "dddd  ·  d MMMM")
                         color: Theme.inkSoft
                         font.family: Theme.mono
-                        font.pixelSize: 8
+                        font.pixelSize: 9
                     }
                 }
 
@@ -337,7 +337,7 @@ Item {
                             anchors.fill: parent
                             visible: !miniPicture.has
                             cut: 6
-                            fill: Theme.tint(Theme.card, 0.85)
+                            fill: Theme.tint(Theme.solid, 0.85)
                         }
 
                         Text {
@@ -364,7 +364,7 @@ Item {
                         text: Quickshell.env("USER") || ""
                         color: Theme.ink
                         font.family: Theme.mono
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                     }
 
                     CutBox {
@@ -387,8 +387,8 @@ Item {
                     text: page.hasBackground ? "CUSTOM BACKGROUND" : "PLAIN BLACK"
                     color: Theme.inkSoft
                     font.family: Theme.mono
-                    font.pixelSize: 9
-                    font.letterSpacing: 1
+                    font.pixelSize: 10
+                    font.letterSpacing: 0.4
                 }
             }
         }
@@ -397,7 +397,7 @@ Item {
             width: parent.width
             spacing: 10
 
-            Rectangle {
+            Plate {
                 width: 200
                 height: 38
                 color: Theme.tint(Theme.accent, 0.10)
@@ -410,9 +410,9 @@ Item {
                     text: "CHOOSE BACKGROUND"
                     color: Theme.ink
                     font.family: Theme.mono
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                     font.bold: true
-                    font.letterSpacing: 1
+                    font.letterSpacing: 0.4
                 }
 
                 MouseArea {
@@ -422,7 +422,7 @@ Item {
                 }
             }
 
-            Rectangle {
+            Plate {
                 width: 100
                 height: 38
                 color: "transparent"
@@ -436,8 +436,8 @@ Item {
                     text: "RESET"
                     color: Theme.inkSoft
                     font.family: Theme.mono
-                    font.pixelSize: 10
-                    font.letterSpacing: 1
+                    font.pixelSize: 11
+                    font.letterSpacing: 0.4
                 }
 
                 MouseArea {
@@ -449,7 +449,7 @@ Item {
             }
 
             // accent, clock and picture from the shell (the greeter cannot read them itself)
-            Rectangle {
+            Plate {
                 width: 170
                 height: 38
                 visible: page.canSync
@@ -463,8 +463,8 @@ Item {
                     text: "MATCH THE SHELL"
                     color: page.matched ? Theme.inkSoft : Theme.ink
                     font.family: Theme.mono
-                    font.pixelSize: 10
-                    font.letterSpacing: 1
+                    font.pixelSize: 11
+                    font.letterSpacing: 0.4
                 }
 
                 MouseArea {

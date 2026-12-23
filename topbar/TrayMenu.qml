@@ -52,7 +52,7 @@ Item {
     component Rule: Rectangle {
         width: parent ? parent.width : 0
         height: 1
-        color: Theme.tint(Theme.ink, 0.08)
+        color: Theme.line
     }
 
     Column {
@@ -92,7 +92,7 @@ Item {
                 font.family: Theme.mono
                 font.pixelSize: 11
                 font.bold: true
-                font.letterSpacing: 3
+                font.letterSpacing: 0.8
             }
 
             Text {
@@ -104,8 +104,8 @@ Item {
                 text: "トレイ"
                 color: Theme.inkMute
                 font.family: "Noto Sans CJK JP"
-                font.pixelSize: 10
-                font.letterSpacing: 2
+                font.pixelSize: 11
+                font.letterSpacing: 0.9
             }
         }
 
@@ -180,15 +180,11 @@ Item {
         width: parent ? parent.width : 0
         height: 26
 
-        Rectangle {
+        Plate {
             anchors.fill: parent
             anchors.leftMargin: -8
             anchors.rightMargin: -8
-            color: e.hot ? Theme.tint(Theme.accent, 0.10) : "transparent"
-
-            Behavior on color {
-                ColorAnimation { duration: Theme.tFast }
-            }
+            color: Theme.tint(Theme.accent, e.hot ? 0.16 : 0)
         }
 
         // the mark on the left: a check, a radio dot, an icon, or nothing

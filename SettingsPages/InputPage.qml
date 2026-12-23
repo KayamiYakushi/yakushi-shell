@@ -347,7 +347,7 @@ Item {
         text: page.statusText
         color: page.statusError ? Theme.alert : Theme.inkSoft
         font.family: Theme.mono
-        font.pixelSize: 9
+        font.pixelSize: 10
         elide: Text.ElideRight
     }
 
@@ -360,11 +360,11 @@ Item {
         text: "KEYBOARD LANGUAGE"
         color: Theme.inkSoft
         font.family: Theme.mono
-        font.pixelSize: 10
-        font.letterSpacing: 2
+        font.pixelSize: 11
+        font.letterSpacing: 0.9
     }
 
-    Rectangle {
+    Plate {
         id: layoutSearchBox
         anchors.top: languageTitle.bottom
         anchors.topMargin: 8
@@ -397,7 +397,7 @@ Item {
             text: "Search keyboard layouts (e.g. turkish, tr, german)..."
             color: Theme.inkMute
             font.family: Theme.mono
-            font.pixelSize: 10
+            font.pixelSize: 11
         }
 
         TextInput {
@@ -409,7 +409,7 @@ Item {
             color: Theme.ink
             selectionColor: Theme.tint(Theme.accent, 0.45)
             font.family: Theme.mono
-            font.pixelSize: 10
+            font.pixelSize: 11
             clip: true
         }
     }
@@ -445,7 +445,7 @@ Item {
             height: visible ? 44 : 0
             visible: page.layoutMatches(name, code)
 
-            Rectangle {
+            Plate {
                 anchors.fill: parent
                 anchors.bottomMargin: 6
                 color: layoutRow.current
@@ -474,7 +474,7 @@ Item {
                     elide: Text.ElideRight
                 }
 
-                Rectangle {
+                Plate {
                     id: codeBadge
 
                     anchors.right: stateIcon.left
@@ -492,8 +492,8 @@ Item {
                         text: layoutRow.code.toUpperCase()
                         color: layoutRow.current ? Theme.accent : Theme.inkSoft
                         font.family: Theme.mono
-                        font.pixelSize: 9
-                        font.letterSpacing: 1
+                        font.pixelSize: 10
+                        font.letterSpacing: 0.4
                     }
                 }
 
@@ -543,8 +543,8 @@ Item {
         text: "POINTER"
         color: Theme.inkSoft
         font.family: Theme.mono
-        font.pixelSize: 10
-        font.letterSpacing: 2
+        font.pixelSize: 11
+        font.letterSpacing: 0.9
     }
 
     Slider {
@@ -595,7 +595,7 @@ Item {
             text: "-1.00  SLOW"
             color: Theme.inkMute
             font.family: Theme.mono
-            font.pixelSize: 8
+            font.pixelSize: 9
         }
 
         Item {
@@ -608,7 +608,7 @@ Item {
             text: "FAST  +1.00"
             color: Theme.inkMute
             font.family: Theme.mono
-            font.pixelSize: 8
+            font.pixelSize: 9
         }
     }
 
@@ -632,8 +632,8 @@ Item {
         text: "CURSOR"
         color: Theme.inkSoft
         font.family: Theme.mono
-        font.pixelSize: 10
-        font.letterSpacing: 2
+        font.pixelSize: 11
+        font.letterSpacing: 0.9
     }
 
     Text {
@@ -648,7 +648,7 @@ Item {
             : page.cursorThemes.length + " installed  ·  click one to use it"
         color: Theme.inkMute
         font.family: Theme.mono
-        font.pixelSize: 9
+        font.pixelSize: 10
     }
 
     // one row of tiles; a Row (not a ListView) so the scroll range is exact
@@ -695,7 +695,7 @@ Item {
             Repeater {
                 model: page.cursorThemes
 
-                delegate: Rectangle {
+                delegate: Plate {
                     id: cursorTile
 
                     required property var modelData
@@ -758,7 +758,7 @@ Item {
                         elide: Text.ElideRight
                         color: cursorTile.current ? Theme.accent : Theme.ink
                         font.family: Theme.mono
-                        font.pixelSize: 9
+                        font.pixelSize: 10
                     }
 
                     // marks the one that comes with Yakushi
@@ -771,7 +771,7 @@ Item {
                         text: "薬"
                         color: Theme.accent
                         font.family: "Noto Sans CJK JP"
-                        font.pixelSize: 10
+                        font.pixelSize: 11
                     }
 
                     MouseArea {
@@ -811,14 +811,14 @@ Item {
                     text: "SIZE"
                     color: Theme.inkSoft
                     font.family: Theme.mono
-                    font.pixelSize: 9
-                    font.letterSpacing: 2
+                    font.pixelSize: 10
+                    font.letterSpacing: 0.9
                 }
 
                 Repeater {
                     model: page.cursorSizes
 
-                    delegate: Rectangle {
+                    delegate: Plate {
                         id: sizeChip
 
                         required property int modelData
@@ -838,7 +838,7 @@ Item {
                             text: sizeChip.modelData
                             color: sizeChip.current ? Theme.ink : Theme.inkSoft
                             font.family: Theme.mono
-                            font.pixelSize: 10
+                            font.pixelSize: 11
                         }
 
                         MouseArea {
@@ -864,8 +864,8 @@ Item {
                     text: "SHAKE TO FIND"
                     color: Theme.inkSoft
                     font.family: Theme.mono
-                    font.pixelSize: 9
-                    font.letterSpacing: 2
+                    font.pixelSize: 10
+                    font.letterSpacing: 0.9
                 }
 
                 Switch {
@@ -893,8 +893,8 @@ Item {
                 text: "STAYS BIG"
                 color: Theme.inkSoft
                 font.family: Theme.mono
-                font.pixelSize: 9
-                font.letterSpacing: 2
+                font.pixelSize: 10
+                font.letterSpacing: 0.9
             }
 
             Text {
@@ -906,8 +906,8 @@ Item {
                 text: "SHORT"
                 color: Theme.inkMute
                 font.family: Theme.mono
-                font.pixelSize: 8
-                font.letterSpacing: 1
+                font.pixelSize: 9
+                font.letterSpacing: 0.4
             }
 
             LineSlider {
@@ -931,8 +931,8 @@ Item {
                 text: "LONG"
                 color: Theme.inkMute
                 font.family: Theme.mono
-                font.pixelSize: 8
-                font.letterSpacing: 1
+                font.pixelSize: 9
+                font.letterSpacing: 0.4
             }
 
             Text {
@@ -946,7 +946,7 @@ Item {
                 text: page.cursorHold.toFixed(1) + " s"
                 color: Theme.ink
                 font.family: Theme.mono
-                font.pixelSize: 10
+                font.pixelSize: 11
             }
         }
     }

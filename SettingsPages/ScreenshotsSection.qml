@@ -88,8 +88,8 @@ Column {
             text: parent.keys
             color: Theme.accent
             font.family: Theme.mono
-            font.pixelSize: 10
-            font.letterSpacing: 1
+            font.pixelSize: 11
+            font.letterSpacing: 0.4
         }
 
         Text {
@@ -101,7 +101,7 @@ Column {
             text: parent.what
             color: Theme.inkSoft
             font.family: Theme.mono
-            font.pixelSize: 10
+            font.pixelSize: 11
             elide: Text.ElideRight
         }
     }
@@ -112,7 +112,7 @@ Column {
         color: Theme.inkSoft
         font.family: Theme.mono
         font.pixelSize: 11
-        font.letterSpacing: 2
+        font.letterSpacing: 0.9
     }
 
     ToggleRow {
@@ -138,7 +138,7 @@ Column {
             : "Screenshots go to the clipboard only: paste them where you need them. Nothing is written to disk."
         color: Theme.inkMute
         font.family: Theme.mono
-        font.pixelSize: 10
+        font.pixelSize: 11
         lineHeight: 1.2
     }
 
@@ -164,7 +164,7 @@ Column {
         text: "Change the keys in Settings -> Input -> Keybinds."
         color: Theme.inkMute
         font.family: Theme.mono
-        font.pixelSize: 9
+        font.pixelSize: 10
     }
 
     Text {
@@ -175,6 +175,6 @@ Column {
         text: page.status
         color: Theme.inkSoft
         font.family: Theme.mono
-        font.pixelSize: 10
+        font.pixelSize: 11
     }
 }

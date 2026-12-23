@@ -147,8 +147,9 @@ Item {
                     : "POWER"
                 color: card.armedIndex >= 0 ? Theme.alert : Theme.inkSoft
                 font.family: Theme.mono
-                font.pixelSize: card.armedIndex >= 0 ? 10 : 9
-                font.letterSpacing: card.armedIndex >= 0 ? 0.5 : 2
+                font.pixelSize: 11
+                font.bold: card.armedIndex < 0
+                font.letterSpacing: card.armedIndex >= 0 ? 0 : 0.8
             }
 
             // the same pairing as Settings' header (SETTINGS 設定)
@@ -159,8 +160,8 @@ Item {
                 text: "電源"
                 color: Theme.inkMute
                 font.family: "Noto Sans CJK JP"
-                font.pixelSize: 9
-                font.letterSpacing: 2
+                font.pixelSize: 10
+                font.letterSpacing: 0.9
             }
         }
 
@@ -179,7 +180,7 @@ Item {
                 text: "or"
                 color: Theme.inkMute
                 font.family: Theme.mono
-                font.pixelSize: 9
+                font.pixelSize: 10
             }
 
             Text {
@@ -188,9 +189,9 @@ Item {
                 text: "BOOT MENU"
                 color: bootMouse.containsMouse ? Theme.ink : Theme.accent
                 font.family: Theme.mono
-                font.pixelSize: 9
+                font.pixelSize: 10
                 font.bold: true
-                font.letterSpacing: 2
+                font.letterSpacing: 0.9
             }
 
             Text {
@@ -199,7 +200,7 @@ Item {
                 text: "起動"
                 color: Theme.inkMute
                 font.family: "Noto Sans CJK JP"
-                font.pixelSize: 9
+                font.pixelSize: 10
             }
         }
 
@@ -222,8 +223,8 @@ Item {
             text: card.uptime
             color: Theme.inkMute
             font.family: Theme.mono
-            font.pixelSize: 9
-            font.letterSpacing: 1
+            font.pixelSize: 10
+            font.letterSpacing: 0.4
         }
     }
 
@@ -239,7 +240,7 @@ Item {
         Repeater {
             model: card.actions
 
-            delegate: Rectangle {
+            delegate: Plate {
                 id: tile
 
                 required property var modelData
@@ -251,25 +252,16 @@ Item {
 
                 width: Math.floor((card.width - 4 * tiles.spacing) / 5)
                 height: 66
+                cut: 10
                 color: armed
-                    ? Theme.tint(Theme.alert, 0.16)
-                    : lit ? Theme.tint(Theme.accent, 0.12) : Theme.tint(Theme.ink, 0.045)
-                border.width: 1
-                border.color: armed
-                    ? Theme.alert
-                    : lit ? Theme.tint(Theme.accent, 0.7) : Theme.tint(Theme.ink, 0.06)
-                scale: tileMouse.pressed ? 0.95 : 1
-
-                Behavior on color {
-                    ColorAnimation { duration: Theme.tFast }
-                }
-
-                Behavior on border.color {
-                    ColorAnimation { duration: Theme.tFast }
-                }
+                    ? Theme.tint(Theme.alert, 0.18)
+                    : lit ? Theme.tint(Theme.accent, 0.16) : Theme.card
+                border.width: armed ? 1 : 0
+                border.color: armed ? Theme.alert : Theme.line
+                scale: tileMouse.pressed ? 0.96 : 1
 
                 Behavior on scale {
-                    NumberAnimation { duration: 90 }
+                    NumberAnimation { duration: Theme.tFast; easing.type: Easing.OutCubic }
                 }
 
                 Column {
@@ -295,8 +287,8 @@ Item {
                         text: tile.armed ? "Sure?" : tile.modelData.label
                         color: tile.armed ? Theme.alert : (tile.lit ? Theme.ink : Theme.inkSoft)
                         font.family: Theme.mono
-                        font.pixelSize: 9
-                        font.letterSpacing: 0.5
+                        font.pixelSize: 10
+                        font.letterSpacing: 0.2
                     }
                 }
 
@@ -304,10 +296,9 @@ Item {
                 Rectangle {
                     visible: tile.armed
                     anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 5
+                    anchors.bottomMargin: 6
                     anchors.horizontalCenter: parent.horizontalCenter
                     height: 2
-                    radius: 1
                     color: Theme.alert
                     width: tile.armed ? 0 : parent.width - 24
 

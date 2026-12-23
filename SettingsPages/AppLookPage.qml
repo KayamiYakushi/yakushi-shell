@@ -417,7 +417,7 @@ Item {
                           paper: "#f4f4f4", bar: "#dcdcdc", ink: "#2a2a2a" }
                     ]
 
-                    delegate: Rectangle {
+                    delegate: Plate {
                         id: schemeCard
 
                         required property var modelData
@@ -489,7 +489,7 @@ Item {
                                     font.family: Theme.mono
                                     font.pixelSize: 12
                                     font.bold: true
-                                    font.letterSpacing: 2
+                                    font.letterSpacing: 0.9
                                 }
 
                                 Text {
@@ -508,7 +508,7 @@ Item {
                                 text: schemeCard.modelData.hint
                                 color: Theme.inkSoft
                                 font.family: Theme.mono
-                                font.pixelSize: 10
+                                font.pixelSize: 11
                                 elide: Text.ElideRight
                             }
                         }
@@ -593,7 +593,7 @@ Item {
                     text: "Files is open with the old look"
                     color: Theme.inkSoft
                     font.family: Theme.mono
-                    font.pixelSize: 10
+                    font.pixelSize: 11
                 }
             }
 

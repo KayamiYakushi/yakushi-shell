@@ -1,8 +1,9 @@
 # Settings -> Network -> Device Batteries shows these headsets too. Neither
 # Linux nor headsetcontrol reads their battery, so yakushi-headsetctl.py asks
-# the headset itself, and for that the person at the computer (the active
-# local session) may open its device. Counts from the next time the receiver
-# is plugged in.
+# the headset itself. OpenRGB does not know their lights either: Settings ->
+# Appearance -> Lights sets them directly. For that the person at the computer
+# (the active local session) may open the device. Counts from the next time
+# the receiver is plugged in.
 
 # ASUS ROG Pelta: its 2.4 GHz receiver, and the headset on a USB cable
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0b05", ATTRS{idProduct}=="1b84|1b82", TAG+="uaccess"

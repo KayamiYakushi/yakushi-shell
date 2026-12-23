@@ -134,7 +134,10 @@ colour only those. ACCENT follows the shell's accent colour. `openrgb` (in
 extra; the package brings it) knows the devices. The shell runs its server
 without a window, for this computer only, and stops it a minute after the page
 closes; STAY CONNECTED keeps it, for lights that otherwise fall back to their
-own effect. An OpenRGB with a server of your own is used as it is. What you
+own effect. An OpenRGB with a server of your own is used as it is. The ASUS
+ROG Pelta headset, which OpenRGB does not know, is set by the shell itself;
+asleep or off it takes no colours and gets them once it is back, as long as
+the page is open. What you
 set comes back at login and after sleep. After installing `openrgb`, restart
 the computer once, so that it may reach the devices. LED strips on a mainboard
 connector need their number of LEDs first (STRIPS on that page). From a

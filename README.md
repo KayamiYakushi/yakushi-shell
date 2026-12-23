@@ -136,7 +136,7 @@ way. Both are modules like the others (Settings -> Appearance -> Top Bar).
 The battery needs `upower`, the brightness keys `brightnessctl`; a desktop
 loads neither.
 
-Settings -> Network -> Device Batteries shows how charged the connected
+Settings -> Device Batteries shows how charged the connected
 devices are: mouse, keyboard, headphones, controller and the like, over
 Bluetooth, a USB receiver or a cable, red below 20 %. This needs `upower` too,
 on a desktop as well; it is asked only once that page opens. Many wireless
@@ -191,7 +191,7 @@ with one rename. Use one of the two installs, not both: coming from this
 one to the package, run `~/.local/share/yakushi-shell/install.sh
 --uninstall` once, then `yakushi start`.
 
-Headset batteries (Settings -> Network -> Device Batteries) also need
+Headset batteries (Settings -> Device Batteries) also need
 HeadsetControl, and for the ASUS ROG Pelta a udev rule; only root can install
 them:
 

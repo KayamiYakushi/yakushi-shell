@@ -477,10 +477,14 @@ Item {
     readonly property bool calm: roughVotes < 2
 
     // ---- a block filling up
-    // The reading is a sea level: the block fills from the bottom up to a
-    // line of soft swell, higher and shorter once it is rough (荒). The
-    // outline is then cut along the block's own cut corners. It moves only
-    // when a reading changes.
+    // The block is a grid of cells about `cell` px wide; `lit` of them are
+    // on, from the bottom up. Each column runs a little ahead of or behind
+    // its neighbours (always the same way), so the top of the fill is
+    // ragged, and the whole of it is still one outline: a skyline. That
+    // outline is then cut along the block's own cut corners.
+    readonly property int cell: 24
+    readonly property var lead: [0.62, 0.10, 0.85, 0.33, 0.00, 0.71, 0.45, 0.95, 0.21,
+                                 0.56, 0.05, 0.80, 0.38, 0.67, 0.15, 0.90, 0.27]
 
     // the part of polygon `pts` where a*x + b*y <= d
     function keep(pts, a, b, d) {
@@ -498,21 +502,28 @@ Item {
         return out
     }
 
-    // outline of the sea in a w x h block filled to `level` (0..1); `phase`
-    // shifts the swell; `side` and `cut` as in Voice
-    function seaOutline(w, h, level, phase, rough, side, cut) {
-        if (level <= 0 || w <= 0 || h <= 0)
+    // outline of the fill of a w x h block with `lit` cells of cols x rows
+    // on; `side` and `cut` as in Voice
+    function fillOutline(w, h, cols, rows, lit, side, cut) {
+        if (lit <= 0 || w <= 0 || h <= 0)
             return []
-        // no swell in an empty or a full block
-        var swell = Math.min(rough ? 9 : 6, h * level * 0.4, h * (1 - level) * 0.6)
-        var length = rough ? 90 : 190
-        var pts = [Qt.point(0, h)]
-        var steps = Math.max(8, Math.ceil(w / 8))
-        for (var i = 0; i <= steps; i++) {
-            var x = w * i / steps
-            var y = Math.sin((x / length + phase) * 2 * Math.PI) * 0.7
-                + Math.sin((x / (length * 0.47) + phase * 1.7) * 2 * Math.PI) * 0.3
-            pts.push(Qt.point(x, h * (1 - level) + swell * y))
+        var top = Math.min(rows, Math.ceil(lit / cols) + 2), keys = []
+        for (var c = 0; c < cols; c++)
+            for (var r = 0; r < top; r++)
+                keys.push(Math.round((r + lead[(c + side + 1) % lead.length] * 1.7) * 1000) * 64 + c)
+        keys.sort(function(x, y) { return x - y })
+        var high = []
+        for (c = 0; c < cols; c++)
+            high.push(0)
+        for (var k = 0; k < lit && k < keys.length; k++)
+            high[keys[k] % 64] += 1
+
+        var cw = w / cols, rh = h / rows, pts = [Qt.point(0, h)]
+        for (c = 0; c < cols; c++) {
+            if (c === 0 || high[c] !== high[c - 1])
+                pts.push(Qt.point(c * cw, h - high[c] * rh))
+            if (c === cols - 1 || high[c] !== high[c + 1])
+                pts.push(Qt.point((c + 1) * cw, h - high[c] * rh))
         }
         pts.push(Qt.point(w, h))
 
@@ -545,38 +556,25 @@ Item {
         readonly property int pad: 20
         readonly property int align: side < 0 ? Text.AlignLeft : side > 0 ? Text.AlignRight : Text.AlignHCenter
 
-        // the level glides to each new reading
-        property real level: voted ? Math.min(1, load) : 0
+        readonly property int cols: Math.max(4, Math.min(60, Math.round(width / page.cell)))
+        readonly property int rows: Math.max(4, Math.round(height / page.cell))
+        // a whole number: the outline is worked out again only when a
+        // cell goes on or off
+        readonly property int lit: voted ? Math.round(Math.min(1, load) * cols * rows) : 0
 
-        Behavior on level {
-            NumberAnimation { duration: Theme.tSlow * 2; easing.type: Easing.InOutCubic }
-        }
-
-        // two swells, the far one fainter and a little higher
         Shape {
             anchors.fill: parent
-            visible: voice.level > 0.001
+            visible: voice.lit > 0
             preferredRendererType: Shape.CurveRenderer
 
             ShapePath {
-                fillColor: Theme.tint(voice.tone, 0.10)
+                fillColor: Theme.tint(voice.tone, 0.24)
                 strokeColor: "transparent"
                 strokeWidth: 0
 
                 PathPolyline {
-                    path: page.seaOutline(voice.width, voice.height, Math.min(1, voice.level + 0.02), 0.45 + voice.side * 0.2,
-                                          voice.rough, voice.side, voice.cut)
-                }
-            }
-
-            ShapePath {
-                fillColor: Theme.tint(voice.tone, 0.20)
-                strokeColor: "transparent"
-                strokeWidth: 0
-
-                PathPolyline {
-                    path: page.seaOutline(voice.width, voice.height, voice.level, voice.side * 0.3,
-                                          voice.rough, voice.side, voice.cut)
+                    path: page.fillOutline(voice.width, voice.height, voice.cols, voice.rows,
+                                           voice.lit, voice.side, voice.cut)
                 }
             }
         }

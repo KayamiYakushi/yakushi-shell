@@ -751,6 +751,7 @@ Item {
                             color: selected
                                 ? Theme.tint(Theme.accent, grip.pressed ? 0.22 : 0.15)
                                 : grip.containsMouse ? Theme.tint(Theme.ink, 0.08) : Theme.tint(Theme.ink, 0.045)
+                            cut: 0            // a display is drawn as the plain rectangle it is
                             // displays touch each other: this line tells them apart
                             border.width: selected ? 2 : 1
                             border.color: selected

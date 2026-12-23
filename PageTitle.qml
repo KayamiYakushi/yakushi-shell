@@ -5,9 +5,9 @@ import QtQuick
 //
 // When the page is one tab of a group in the page list (Programs, Appearance,
 // Input: SettingsWindow `pages[].tabs`), the heading names the group's tabs
-// instead, all in one size and in the list's order: the open one is lit and
-// the accent mark lies under it. Click one to open it (Ctrl + Tab does the
-// same).
+// instead: the open one as the title, with the accent mark under it, its
+// siblings smaller beside it, in the list's order. Click one to open it
+// (Ctrl + Tab does the same).
 Item {
     id: heading
 
@@ -48,9 +48,9 @@ Item {
         text: heading.title
         color: Theme.ink
         font.family: Theme.mono
-        font.pixelSize: 17
+        font.pixelSize: 20
         font.bold: true
-        font.letterSpacing: 1.5
+        font.letterSpacing: 2
     }
 
     Row {
@@ -58,7 +58,7 @@ Item {
 
         visible: !!heading.tabs
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 26
+        spacing: 20
 
         Repeater {
             model: heading.tabs || []
@@ -70,13 +70,14 @@ Item {
                 required property int index
                 readonly property bool here: heading.host && heading.host.tab === index
 
+                anchors.verticalCenter: parent.verticalCenter
                 textFormat: Text.PlainText
                 text: modelData.name.toUpperCase()
                 color: here ? Theme.ink : tabMouse.containsMouse ? Theme.inkSoft : Theme.inkMute
                 font.family: Theme.mono
-                font.pixelSize: 15
+                font.pixelSize: here ? 20 : 11
                 font.bold: true
-                font.letterSpacing: 1
+                font.letterSpacing: here ? 2 : 0.8
 
                 Behavior on color {
                     ColorAnimation { duration: Theme.tFast }
@@ -84,7 +85,7 @@ Item {
 
                 // the mark grows in under the open tab
                 CutBox {
-                    y: parent.height + 5
+                    y: parent.height + 2
                     width: tab.here ? 26 : 0
                     height: 4
                     cut: 4

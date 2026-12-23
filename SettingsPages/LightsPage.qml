@@ -6,7 +6,7 @@ import "../"
 // mainboard, the memory... Pick a device (or all), an effect and a colour;
 // click or drag over single lights to colour only those.
 //
-// scripts/yakushi-lightsctl.py talks to the devices through OpenRGB while the
+// scripts/yakushi-lightsctl.py talks to the devices (through OpenRGB) while the
 // page is open; what goes back and forth is described at its top. The page
 // owns nothing: it sends orders and shows how the devices look afterwards.
 Item {
@@ -558,7 +558,7 @@ Item {
                             width: (tiles.width - 20) / 3
                             glyph: kind.glyph
                             name: modelData.name
-                            detail: kind.name + (mode ? "  ·  " + mode.name : "")
+                            detail: kind.name + (modelData.asleep ? "  ·  Asleep or off" : mode ? "  ·  " + mode.name : "")
                             colours: page.coloursOf(modelData)
                             on: !!page.device && page.device.id === modelData.id
                             onActivated: page.chosen = modelData.id

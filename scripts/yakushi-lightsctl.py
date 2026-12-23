@@ -12,8 +12,9 @@ card, LED strips... For Settings -> Appearance -> Lights and `yakushi lights`.
     resume          the same after sleep, when many devices have forgotten it
     sync            the accent changed: recolour the lights that follow it
 
-OpenRGB (the package openrgb, in extra) knows the devices; this file never
-touches one itself. `openrgb --server` has no window and listens only on
+OpenRGB (the package openrgb, in extra) knows the devices; this file touches
+only one itself, which OpenRGB does not know: the ASUS ROG Pelta headset
+(yakushi_pelta.py). `openrgb --server` has no window and listens only on
 this computer (127.0.0.1:6742); it is spoken to in its own network protocol,
 version 6 (Documentation/OpenRGBSDK.md in its source).
 
@@ -69,6 +70,7 @@ from contextlib import contextmanager
 
 import yakushi_config as config
 import yakushi_paths as paths
+import yakushi_pelta as pelta
 
 ADDRESS = ("127.0.0.1", 6742)
 UNIT = "yakushi-lights"
@@ -94,6 +96,8 @@ DETECT = 90                      # ... and to find the devices
 PACE = 0.04                      # seconds between two updates of one device while dragging
 WRITING = 1.5                    # seconds slow devices (memory) need to take in the last update
 SAVE_AFTER = 0.6                 # config.json is written this long after the last change
+AWAKE = 4                        # seconds between looks whether a sleeping headset is back
+HEADSET = 1 << 30                # its number among the devices; the server counts from 0
 LINGER = 60                      # a page that comes back within this finds everything still there
 
 TOKEN = re.compile(r"^(accent|[0-9a-f]{6})(?:\*([0-9]{1,5}))?$")
@@ -246,6 +250,8 @@ def share(value: int, low: int, high: int) -> float:
 
 
 class Device:
+    asleep = False
+
     def __init__(self, ident: int, data: bytes) -> None:
         self.id = ident
         self.due: set[str] = set()               # "mode", "leds": to be sent
@@ -469,6 +475,7 @@ class Device:
 
     def told(self) -> dict:
         return {"id": self.id, "name": self.name or "Device", "vendor": self.vendor, "kind": self.kind,
+                "asleep": self.asleep,
                 "zones": self.zones, "leds": self.names,
                 "modes": [{"name": m.name, "speed": m.has(HAS_SPEED) and m.speed_min != m.speed_max,
                            "brightness": m.has(HAS_BRIGHTNESS) and m.brightness_min != m.brightness_max,
@@ -488,6 +495,81 @@ class Device:
                      "direction": mode.direction, "colouring": mode.colouring,
                      "slots": [t if t == "accent" else "#" + t for t in mode.slots]}
         return look
+
+
+class HeadsetMode(Mode):
+    def __init__(self, name: str, effect: int, flags: int) -> None:
+        self.name, self.effect, self.flags = name, effect, flags
+        self.speed_min = self.speed_max = self.speed = self.direction = 0
+        self.brightness_min, self.brightness_max, self.brightness = 1, 100, 100
+        self.slots_min = self.slots_max = 1
+        self.colouring = BY_SLOT if flags & HAS_SLOTS else NO_COLOUR
+        self.slots = [BLACK] if flags & HAS_SLOTS else []
+
+
+class Headset(Device):
+    """The ROG Pelta, made to look like one of the server's devices. It keeps
+    its lights itself, so it is written to only when they are to change."""
+
+    def __init__(self, link: pelta.Pelta) -> None:
+        self.link = link
+        self.id, self.kind, self.flags = HEADSET, 8, 0
+        self.due, self.sent, self.check, self.new = set(), 0.0, 0.0, True
+        self.name = self.base = self.key = "ROG Pelta"
+        self.vendor = "ASUS"
+        one_colour = HAS_BRIGHTNESS | HAS_SLOTS | STORES_ITSELF
+        self.modes = [HeadsetMode("Static", pelta.STATIC, one_colour),
+                      HeadsetMode("Breathing", pelta.BREATHING, one_colour),
+                      HeadsetMode("Strobing", pelta.STROBING, one_colour),
+                      # what OpenRGB calls it on other ASUS devices: "All devices" has it once
+                      HeadsetMode("Spectrum Cycle", pelta.CYCLE, HAS_BRIGHTNESS | STORES_ITSELF),
+                      HeadsetMode("Off", 0, STORES_ITSELF)]
+        self.active = -1                         # not known while it sleeps
+        self.zones = [{"name": "Headset", "type": 0, "count": 1, "sizes": None, "width": 0, "map": [], "start": 0}]
+        self.names, self.leds = ["Headset"], [BLACK]
+        self.asleep = True
+        self.look_at = 0.0                       # when to speak to it next, if nothing changes
+
+    def share_brightness(self, brightness: int) -> None:
+        for mode in self.modes:                  # it has one, not one for each effect
+            mode.brightness = brightness
+
+    def change(self, order: dict) -> None:
+        super().change(order)
+        if self.mode and self.mode.has(HAS_BRIGHTNESS):
+            self.share_brightness(self.mode.brightness)
+
+    def wanted(self, accent: str) -> tuple[int, ...]:
+        mode = self.mode
+        if not mode or not mode.effect:
+            return pelta.OFF
+        colour = mode.slots[0] if mode.slots else BLACK
+        return mode.effect, mode.brightness, *bytes.fromhex(accent if colour == "accent" else colour)
+
+    def attend(self, accent: str) -> None:
+        """Give it what is due, or see how it looks. What is due while it
+        sleeps stays due."""
+        now = self.link.lights()
+        self.asleep = now is None
+        self.look_at = time.monotonic() + AWAKE if self.asleep else float("inf")
+        if now is None:
+            return
+        if self.due:
+            wanted = self.wanted(accent)
+            same = now[:2] == wanted[:2] if now[0] == pelta.CYCLE else now == wanted
+            if not same:
+                self.link.set(wanted)
+            self.due, self.sent = set(), time.monotonic()
+            return
+        slots = self.mode.slots if self.mode else []
+        self.active = next((i for i, mode in enumerate(self.modes) if mode.effect == now[0]), 0)
+        if now == pelta.OFF:
+            self.active = self.find("Off")
+            return
+        self.share_brightness(max(1, min(100, now[1])))
+        if self.mode.has(HAS_SLOTS):
+            self.mode.slots = [bytes(now[2:5]).hex()]
+            self.relink(slots, [], accent)
 
 
 # ---------------------------------------------------------------------------
@@ -601,6 +683,7 @@ class Lights:
         self.settings = settings()
         self.accent = current_accent()
         self.devices: dict[int, Device] = {}
+        self.headset: Headset | None = None      # not one of the server's
         self.order: list[int] = []
         self.missing: set[int] = set()           # listed, not described yet
         self.touched: set[str] = set()           # looks to be saved
@@ -672,6 +755,8 @@ class Lights:
                 if not self.touched:             # `yakushi lights off` from a terminal
                     self.settings = settings()
                     self.tell_settings()
+                    if self.headset:             # it does not say so itself
+                        self.headset.look_at = min(self.headset.look_at, time.monotonic() + 0.5)
                 if reason == 0:                  # only its colours
                     self.ask(ident)
                 else:
@@ -728,6 +813,8 @@ class Lights:
         """Every device in the list is described."""
         if self.detecting:                       # the list still grows
             return
+        if not self.headset:
+            self.find_headset()
         seen: dict[str, int] = {}
         for device in self.all():                # two of the same kind: the second is "... #2"
             seen[device.base] = times = seen.get(device.base, 0) + 1
@@ -737,7 +824,8 @@ class Lights:
             device.new = False
             look = self.settings["devices"].get(device.key, {})
             device.relink(unpack(look.get("colours")), unpack(look.get("leds")), self.accent)
-            if self.putting and self.unknown:
+            # a sleeping one is shown as it was left, and gets it when it wakes up
+            if self.putting and (self.unknown or device.asleep):
                 self.put_back(device)
         self.unknown = True                      # whatever is plugged in from here on
         self.tell_devices()
@@ -745,7 +833,7 @@ class Lights:
 
     def all(self) -> list[Device]:
         """The ones to be shown: not those hidden in OpenRGB, or with nothing to choose."""
-        found = [self.devices[i] for i in self.order if i in self.devices]
+        found = [self.devices[i] for i in self.order if i in self.devices] + ([self.headset] if self.headset else [])
         return [device for device in found if device.modes and not device.flags & HIDDEN]
 
     @property
@@ -757,6 +845,46 @@ class Lights:
         this end listened."""
         if self.detecting and time.monotonic() - self.detected_at > (8 if self.order else 25):
             self.found()
+
+    # ---- the headset
+
+    def find_headset(self) -> None:
+        link = pelta.find()
+        if link:
+            self.headset = Headset(link)
+            try:
+                self.headset.attend(self.accent)
+            except OSError:                      # unplugged just now
+                self.headset = None
+
+    def hear_headset(self) -> None:
+        try:
+            if self.headset and self.headset.link.turned():
+                self.headset.look_at = 0
+        except OSError:
+            self.headset.look_at = 0
+
+    def attend_headset(self, headset: Headset) -> None:
+        before = headset.told(), headset.shown(self.accent)
+        try:
+            if headset.asleep:                   # it may be on its cable by now
+                link = pelta.find()
+                if not link:
+                    raise OSError("unplugged")
+                headset.link = link
+            headset.attend(self.accent)
+        except OSError:
+            self.headset = None
+            self.arrived()                       # looks once more: the receiver takes over from the cable
+            return
+        if before != (headset.told(), headset.shown(self.accent)):
+            self.tell_devices()
+            self.tell_looks()
+
+    @property
+    def sources(self) -> list:
+        """What may have something to say."""
+        return [self, *([self.headset.link] if self.headset else [])]
 
     # ---- telling the page
 
@@ -791,6 +919,11 @@ class Lights:
                     self.ask(device.id)
                 else:
                     later = min(later, device.check - now)
+        if headset := self.headset:
+            if now >= headset.look_at or headset.due and (everything or not headset.asleep):
+                self.attend_headset(headset)
+            if self.headset:
+                later = min(later, max(0.0, self.headset.look_at - now))
         if self.save_at:
             if now >= self.save_at or everything:
                 self.save()
@@ -884,7 +1017,7 @@ class Lights:
             self.link.send(RESCAN)
         elif what in ("change", "paint", "resize", "store") and self.settings["on"]:
             wanted = order.get("device")
-            for device in self.all() if wanted is None else filter(None, [self.devices.get(wanted)]):
+            for device in [d for d in self.all() if wanted is None or d.id == wanted]:
                 self.order_one(device, what, order)
         self.tell_looks()
 
@@ -892,7 +1025,7 @@ class Lights:
         if what == "resize":
             zone, count = order.get("zone"), order.get("count")
             if type(zone) is int and 0 <= zone < len(device.zones) and type(count) is int:
-                low, high = device.zones[zone]["sizes"] or (0, 0)
+                low, high = device.zones[zone]["sizes"] or (1, 0)
                 if low <= count <= high:
                     # OpenRGB keeps the size itself, and answers with the new device
                     self.link.send(RESIZE, device.id, struct.pack("<ii", zone, count))
@@ -1034,8 +1167,8 @@ class Page:
             self.last[name] = line
             print(line, flush=True)
 
-    def read(self, seconds: float, *others: Lights) -> bool:
-        """Wait for orders (or for one of `others`: True)."""
+    def read(self, seconds: float, *others: object) -> list:
+        """Wait for orders, or for some of `others`: which ones."""
         ready = select.select([sys.stdin, *others], [], [], max(0, seconds))[0]
         if sys.stdin in ready:
             part = os.read(sys.stdin.fileno(), 65536)
@@ -1049,7 +1182,7 @@ class Page:
                     continue
                 if isinstance(order, dict):
                     self.add(order)
-        return any(other in ready for other in others)
+        return [other for other in others if other in ready]
 
     def add(self, order: dict) -> None:
         """While dragging only the newest place of the pointer counts."""
@@ -1083,8 +1216,9 @@ def stream() -> None:
                         lights.doubt()
                         while page.orders:
                             lights.order_all(page.orders.pop(0))
-                        if page.read(min(lights.flush(), 2 if lights.detecting else 60), lights):
-                            lights.hear()
+                        wait = min(lights.flush(), 2 if lights.detecting else 60)
+                        for source in page.read(wait, *lights.sources):
+                            lights.hear() if source is lights else lights.hear_headset()
                 except Lost as error:
                     complain(error)
                     if attempt == 3 or lights is None or not lights.version:

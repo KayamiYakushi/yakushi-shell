@@ -83,10 +83,13 @@ Item {
                     ColorAnimation { duration: Theme.tFast }
                 }
 
-                // the mark grows in under the open tab
+                // the mark grows in under the open tab, as wide as its name
                 CutBox {
+                    property real grown: 1
+
                     y: parent.height + 2
-                    width: tab.here ? 26 : 0
+                    // (the last letter's spacing is not part of the name)
+                    width: tab.here ? (tab.width - tab.font.letterSpacing) * grown : 0
                     height: 4
                     cut: 4
                     cutTopLeft: false
@@ -94,10 +97,10 @@ Item {
                     fill: Theme.accent
                     visible: width > 4
 
-                    NumberAnimation on width {
+                    NumberAnimation on grown {
                         running: tab.here
-                        from: 6
-                        to: 26
+                        from: 0.2
+                        to: 1
                         duration: Theme.tSlow
                         easing.type: Theme.ease
                     }

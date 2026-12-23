@@ -15,10 +15,13 @@ from the official repositories.
 
 ```sh
 sudo pacman -S --needed git base-devel
-git clone https://github.com/KayamiYakushi/yakushi-shell.git
-cd yakushi-shell/packaging
+git clone https://github.com/KayamiYakushi/yakushi-shell.git &&
+cd yakushi-shell/packaging &&
 makepkg -si                 # builds the package; pacman brings what it needs
 ```
+
+"already exists"? Then the folder of an earlier install is still there: use
+[Update](#update) instead.
 
 The extras most people want (wallpapers, clipboard history, media keys,
 screenshots, password prompts, screen sharing):
@@ -46,11 +49,26 @@ file manager, browser and keyboard layout this computer already has.
 and most of Settings work; the Settings pages that edit Hyprland itself
 (Keybinds, Monitors, Input, window look) need the starter's layout.
 
-**Update:** `git pull`, then `cd packaging && makepkg -si`, then `yakushi restart`.
-
 **Remove:** `sudo pacman -Rns yakushi-shell`. Your settings stay in
 `~/.config/yakushi`; to get your old Hyprland config back, delete
 `~/.config/hypr` and rename the `hypr.before-yakushi-*` folder.
+
+### Update
+
+In the `yakushi-shell` folder you cloned:
+
+```sh
+git restore packaging/PKGBUILD &&
+git pull &&
+cd packaging &&
+makepkg -si &&
+cd .. &&
+yakushi restart
+```
+
+The first line is needed because makepkg writes the version it built into
+that file, and `git pull` stops when the file changed there as well.
+`pacman -Q yakushi-shell` ends with the commit you now have.
 
 ### First steps
 

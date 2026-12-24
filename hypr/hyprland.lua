@@ -14,7 +14,7 @@ menu        = "yakushi launcher"
 -- Started once, at login -----------------------------------------------------
 local startup = {
     "playerctld daemon",
-    "yakushi login",          -- Yakushi shell: bar, clipboard history (if on), cursor, night light, device lights, guard check
+    "yakushi login",          -- Yakushi shell: bar, clipboard history (if on), cursor, night light, guard check
     "systemctl --user start hyprpolkitagent.service",
     "awww-daemon",
 }

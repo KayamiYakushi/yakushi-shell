@@ -34,7 +34,7 @@ QtObject {
     readonly property color alert: "#ff2e4d"
     readonly property color good: "#2ee6a0"
 
-    // the colours offered by name (Appearance -> Theme and Lights)
+    // the colours offered by name (Appearance -> Theme)
     readonly property var presets: [
         { name: "MONO",    accent: "#ffffff" },
         { name: "RED",     accent: "#ff003c" },

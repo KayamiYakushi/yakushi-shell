@@ -12,8 +12,7 @@
       "launcher":   { ... },   owned by yakushi-launchctl.py
       "lock":       { ... },   owned by yakushi-securityctl.py (auto lock)
       "screenshots": { ... },  owned by yakushi-screenshot.py
-      "apps":       { ... },   owned by yakushi-gtkctl.py (GTK app colours)
-      "lights":     { ... }    owned by yakushi-lightsctl.py (device lights)
+      "apps":       { ... }    owned by yakushi-gtkctl.py (GTK app colours)
     }
 
 Each section is validated by the helper that owns it; this module only keeps
@@ -49,7 +48,7 @@ from typing import Callable, Iterator
 
 VERSION = 1
 SECTIONS = ("topbar", "appearance", "terminal", "wallpaper", "notifications", "launcher", "lock",
-            "screenshots", "apps", "lights")
+            "screenshots", "apps")
 
 DIR = paths.CONFIG
 FILE = DIR / "config.json"

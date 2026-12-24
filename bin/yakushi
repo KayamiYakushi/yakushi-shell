@@ -24,10 +24,6 @@
 #   yakushi notifications on|off|toggle|test
 #                                      Show notifications or not (off: apps are
 #                                      still answered at once, nothing is shown).
-#   yakushi lights on|off|toggle|accent|#rrggbb
-#                                      The lights of your devices (Settings ->
-#                                      Appearance -> Lights): on as they were, dark,
-#                                      in the accent (and following it) or one colour.
 #   yakushi wallpaper                  The wallpaper picker.
 #   yakushi color-picker               Point at a colour, click: its hex code is copied.
 #   yakushi screenshot area|window|screen
@@ -219,8 +215,6 @@ login() {
     python3 "$scripts/yakushi-launchctl.py" clipboard login >/dev/null 2>&1 &
     # hyprsunset runs only while night light is on
     python3 "$scripts/yakushi-nightlightctl.py" restore >/dev/null 2>&1 &
-    # the lights of your devices, if any were ever set (Settings -> Appearance -> Lights)
-    python3 "$scripts/yakushi-lightsctl.py" restore >/dev/null 2>&1 &
     start
     # one guard check a little later, gently, then it exits
     ( sleep 8 && exec nice -n 10 ionice -c 3 python3 "$scripts/yakushi-securityctl.py" login ) \
@@ -316,11 +310,6 @@ case "$cmd" in
         case "${1:-}" in
             on|off) exec python3 "$scripts/yakushi-notifyctl.py" set enabled "$1" ;;
             toggle|test) exec python3 "$scripts/yakushi-notifyctl.py" "$1" ;;
-            *) usage ;;
-        esac ;;
-    lights)
-        case "${1:-}" in
-            on|off|toggle|accent|'#'??????) exec python3 "$scripts/yakushi-lightsctl.py" "$1" ;;
             *) usage ;;
         esac ;;
     wallpaper) exec sh "$root/wallpicker/launch.sh" ;;

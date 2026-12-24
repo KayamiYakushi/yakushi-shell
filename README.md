@@ -145,22 +145,6 @@ those it knows (SteelSeries, HyperX, Corsair, Logitech...), and the shell asks
 the ASUS ROG Pelta itself. After installing the package, plug the headset's
 receiver in again once, so that you may open it.
 
-Settings -> Appearance -> Lights sets the lights of your devices: keyboard,
-mouse, mainboard, memory, graphics card, fans, LED strips. All at once or one
-by one, with the effects each device has; click or drag over single keys to
-colour only those. ACCENT follows the shell's accent colour. `openrgb` (in
-extra; the package brings it) knows the devices. The shell runs its server
-without a window, for this computer only, and stops it a minute after the page
-closes; STAY CONNECTED keeps it, for lights that otherwise fall back to their
-own effect. An OpenRGB with a server of your own is used as it is. The ASUS
-ROG Pelta headset, which OpenRGB does not know, is set by the shell itself;
-asleep or off it takes no colours and gets them once it is back, as long as
-the page is open. What you
-set comes back at login and after sleep. After installing `openrgb`, restart
-the computer once, so that it may reach the devices. LED strips on a mainboard
-connector need their number of LEDs first (STRIPS on that page). From a
-terminal: `yakushi lights on|off|toggle|accent|#rrggbb`.
-
 Adding a shortcut or a window that takes keys: give it words in
 `KeybindsSearch.js`; `scripts/check-keybinds.py` (run by the package build)
 fails until you do.
@@ -200,13 +184,6 @@ sudo pacman -S --needed headsetcontrol
 sudo install -Dm644 packaging/70-yakushi-headset.rules -t /etc/udev/rules.d/
 ```
 
-The lights of your devices (Settings -> Appearance -> Lights) need OpenRGB,
-which brings its own rules:
-
-```sh
-sudo pacman -S --needed openrgb
-```
-
 ## Hyprland
 
 What the shell needs from Hyprland (the starter in [`hypr/`](hypr/) has
@@ -228,7 +205,6 @@ all of it):
 "yakushi power"               -- SUPER + `  (the island's power menu)
 "yakushi lock"                -- SUPER + Tab
 "yakushi notifications off"   -- or on | toggle | test
-"yakushi lights toggle"       -- or on | off | accent | '#ff003c'
 "yakushi unfreeze"            -- SUPER + CTRL + Escape
 ```
 
@@ -333,8 +309,7 @@ Every setting lives in one file, `~/.config/yakushi/config.json`
   "wallpaper":  { "folder": "~/Pictures/Wallpapers", "visibleCount": 10, ... },
   "lock":       { "idleMinutes": 10 },
   "screenshots": { "save": false },
-  "apps":       { "colours": true, "filesOpacity": 0.85 },
-  "lights":     { "on": true, "restore": true, "devices": { "Keychron Q6": { "mode": "Static", "colours": "accent" }, ... } }
+  "apps":       { "colours": true, "filesOpacity": 0.85 }
 }
 ```
 

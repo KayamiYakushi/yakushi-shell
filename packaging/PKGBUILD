@@ -29,7 +29,6 @@ depends=(
     'ttf-jetbrains-mono-nerd'
     'noto-fonts-cjk'       # the Japanese labels
     'headsetcontrol'       # the battery of wireless headsets (Settings -> Device Batteries)
-    'openrgb'              # the lights of your devices (Settings -> Appearance -> Lights)
 )
 optdepends=(
     'awww: wallpapers and the wallpaper picker'

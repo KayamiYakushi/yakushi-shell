@@ -9,8 +9,7 @@
 #   - logind announces the sleep on D-Bus (PrepareForSleep true); we start
 #     the lock, wait until every screen is covered, then let go of the
 #     inhibitor and the machine sleeps;
-#   - on wake-up (PrepareForSleep false) we take a new inhibitor, and give
-#     devices that lost their light colours while asleep theirs back.
+#   - on wake-up (PrepareForSleep false) we take a new inhibitor.
 #
 # Usage: yakushi-sleepguard.sh <path to bin/yakushi>
 # Needs gdbus (glib2) and systemd-inhibit (systemd); both are in core.
@@ -58,11 +57,6 @@ lock_screen() {
     return 1
 }
 
-lights_back() {
-    # ends at once when no lights were ever set
-    setsid python3 "${0%/*}/yakushi-lightsctl.py" resume >/dev/null 2>&1 </dev/null 6>&- 7<&- 8>&- &
-}
-
 cleanup() {
     release
     [ -n "$monitor_pid" ] && kill "$monitor_pid" 2>/dev/null
@@ -83,7 +77,7 @@ for attempt in 1 2 3 4 5; do
     while IFS= read -r line <&7; do
         case $line in
             *".PrepareForSleep (true,)"*)  lock_screen; release ;;
-            *".PrepareForSleep (false,)"*) hold; lights_back ;;
+            *".PrepareForSleep (false,)"*) hold ;;
         esac
     done
     release

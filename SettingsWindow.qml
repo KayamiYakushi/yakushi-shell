@@ -272,13 +272,12 @@ PanelWindow {
             { name: "Scan",             file: "SecurityPage" }
         ] },
         // how everything looks: the shell's own colours, its bar, the
-        // windows, the apps you open, and the lights of the devices
+        // windows, and the apps you open
         { name: "Appearance",   jp: "外観",           glyph: "󰏘", tabs: [
             { name: "Theme",            file: "ThemePage" },
             { name: "Top Bar",          file: "TopBarPage" },
             { name: "Windows",          file: "WindowsPage" },
-            { name: "Apps",             file: "AppLookPage" },
-            { name: "Lights",           file: "LightsPage" }
+            { name: "Apps",             file: "AppLookPage" }
         ] },
         { name: "Environment",  jp: "環境",           glyph: String.fromCodePoint(0xF0A07), was: "Desktop", tabs: [
             { name: "Notifications",    file: "NotificationsPage" },

@@ -495,6 +495,7 @@ def apply_ghostty(p: dict) -> str:
     lines.append("gtk-custom-css = yakushi-theme-blur.css")
     (d / "yakushi-theme").write_text("\n".join(lines) + "\n")
     ensure_line(d / "config", "config-file = yakushi-theme")
+    subprocess.run(["pkill", "-USR2", "-x", "ghostty"], check=False)
     return "ghostty"
 
 

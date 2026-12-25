@@ -490,6 +490,9 @@ def apply_ghostty(p: dict) -> str:
         pt = f"{p['padding'] * PT_PER_PX:g}"
         lines += [f"window-padding-x = {round(float(pt))}", f"window-padding-y = {round(float(pt))}"]
     d.mkdir(parents=True, exist_ok=True)
+    # GTK 4.24+: Ghostty gets no compositor blur unless its CSS asks for it
+    (d / "yakushi-theme-blur.css").write_text("window { backdrop-filter: blur(20px); }\n")
+    lines.append("gtk-custom-css = yakushi-theme-blur.css")
     (d / "yakushi-theme").write_text("\n".join(lines) + "\n")
     ensure_line(d / "config", "config-file = yakushi-theme")
     return "ghostty"
@@ -503,7 +506,7 @@ def remove_terminals() -> None:
         remove_lines(path)
     for path in (
         CONFIG / "kitty/yakushi-theme.conf", CONFIG / "alacritty/yakushi-theme.toml",
-        CONFIG / "foot/yakushi-theme.ini", CONFIG / "ghostty/yakushi-theme",
+        CONFIG / "foot/yakushi-theme.ini", CONFIG / "ghostty/yakushi-theme", CONFIG / "ghostty/yakushi-theme-blur.css",
     ):
         try:
             path.unlink()

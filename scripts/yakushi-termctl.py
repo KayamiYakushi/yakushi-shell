@@ -488,7 +488,7 @@ def apply_ghostty(p: dict) -> str:
         lines.append(f"background-opacity = {p['opacity']:.2f}")
     if p.get("padding") is not None:
         pt = f"{p['padding'] * PT_PER_PX:g}"
-        lines += [f"window-padding-x = {pt}", f"window-padding-y = {pt}"]
+        lines += [f"window-padding-x = {round(float(pt))}", f"window-padding-y = {round(float(pt))}"]
     d.mkdir(parents=True, exist_ok=True)
     (d / "yakushi-theme").write_text("\n".join(lines) + "\n")
     ensure_line(d / "config", "config-file = yakushi-theme")

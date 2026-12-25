@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A general clean-up, for Settings -> Programs -> CLEAN UP.
+"""A general clean-up, for Settings -> Programs -> Clean Up.
 
     yakushi-cleanctl.py scan                 what could go, with sizes; changes nothing
     yakushi-cleanctl.py clean <json> [--dry-run] [--password-stdin]
@@ -22,7 +22,7 @@ What `scan` looks for:
 
 `clean` scans again and only touches what that fresh scan finds, so the
 page can never make it delete a path of its own choosing. Your files (not
-caches) are moved to the Yakushi trash, as Programs does: REMOVED BEFORE
+caches) are moved to the Yakushi trash, as Programs does: REMOVED
 shows them and UNDO puts them back. Caches and the Trash are deleted.
 Package steps run as root with one password (--password-stdin: the first
 line of stdin, piped to sudo; without it pkexec asks).
@@ -139,7 +139,7 @@ HYPR_LEFT = {"hyprpaper.conf": "hyprpaper", "hyprlock.conf": "hyprlock", "hyprid
 
 # never offered, whatever the rules say
 KEEP_NAMES = {
-    "hypr", "quickshell", "yakushi", "yakushi-trash", "yakushi-shell", "fish", "kitty", "gtk-3.0", "gtk-4.0",
+    "hypr", "quickshell", "yakushi", "yakushi-trash", "yakushi-shell", "fish", "gtk-3.0", "gtk-4.0",
     "systemd", "autostart", "applications", "icons", "fonts", "themes", "dconf", "pulse", "pipewire",
     "wireplumber", "keyrings", "gnupg", "pki", "flatpak", "trash", "mime", "xdg-desktop-portal",
     "gvfs-metadata", "recently-used.xbel", "mimeapps.list", "user-dirs.dirs", "user-dirs.locale",
@@ -638,7 +638,7 @@ def clean(request: dict, dry: bool) -> dict:
                 else:
                     problems.append(f"{item['title']} did not work")
 
-    # 2. your files: to the Yakushi trash (UNDO in REMOVED BEFORE)
+    # 2. your files: to the Yakushi trash (UNDO in REMOVED)
     to_move = [i for i in chosen if i["kind"] == "move"]
     moved = []
     box = None
@@ -692,7 +692,7 @@ def clean(request: dict, dry: bool) -> dict:
         return {"ok": True, "dryRun": True, "report": report, "message": f"Dry run: {len(report)} steps."}
     message = f"Cleaned {len(chosen) - len(problems)} of {len(chosen)}; about {human(freed)} freed."
     if moved:
-        message += f" {len(moved)} of your files are in the Yakushi trash: REMOVED BEFORE -> UNDO brings them back."
+        message += f" {len(moved)} of your files are in the Yakushi trash: REMOVED -> UNDO brings them back."
     if problems:
         message += " But: " + "; ".join(problems) + "."
     return {"ok": True, "message": message, "freed": freed, "id": box.name if box else ""}

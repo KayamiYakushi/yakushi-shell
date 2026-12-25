@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Screenshots, for the keybinds and Settings -> Programs -> Default Apps.
+"""Screenshots, for the keybinds and Settings -> Environment.
 
 Commands:
     take area|window|screen   Take one. It always goes to the clipboard; it is

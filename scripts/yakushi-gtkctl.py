@@ -98,16 +98,6 @@ def sanitize(saved: dict) -> dict:
     return state
 
 
-def accent() -> str:
-    try:
-        value = config.section("appearance").get("accent")
-        if isinstance(value, str) and HEX.match(value):
-            return value.lower()
-    except (OSError, ValueError, AttributeError):
-        pass
-    return "#ffffff"
-
-
 def readable_on(colour: str) -> str:
     """Black or white, whichever reads better on `colour` (WCAG luminance)."""
     def channel(c: int) -> float:
@@ -509,7 +499,7 @@ def drop_files_dialog() -> None:
 
 
 def apply(state: dict) -> None:
-    acc = accent()
+    acc = config.accent()
     if state["colours"]:
         fix_gtk3_theme()
     for folder, build in zip(GTK_DIRS, (gtk4_css, gtk3_css)):

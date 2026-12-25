@@ -10,7 +10,7 @@ import SddmComponents 2.0
 //
 // The greeter runs as the sddm user and cannot read your home, so what it
 // shares with the shell (accent, 12/24 h clock, your picture) is copied into
-// the theme by Settings -> Login Screen -> MATCH THE SHELL, as
+// the theme by Settings -> Environment -> Login Screen -> MATCH THE SHELL, as
 // theme.conf.user (SDDM reads it over theme.conf) and avatar.png.
 Rectangle {
     id: root

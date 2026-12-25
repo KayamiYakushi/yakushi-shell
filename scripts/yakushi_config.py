@@ -37,6 +37,7 @@ from __future__ import annotations
 import fcntl
 import json
 import os
+import re
 import shutil
 import tempfile
 import time
@@ -47,6 +48,7 @@ import yakushi_paths as paths
 from typing import Callable, Iterator
 
 VERSION = 1
+HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 SECTIONS = ("topbar", "appearance", "terminal", "wallpaper", "notifications", "launcher", "lock",
             "screenshots", "apps")
 
@@ -222,6 +224,15 @@ def section(name: str) -> dict:
     if name not in SECTIONS:
         raise KeyError(name)
     return dict(load()[name])
+
+
+def accent() -> str:
+    """The accent colour, #rrggbb in lower case (white when never set)."""
+    try:
+        value = section("appearance").get("accent")
+    except (OSError, ValueError, AttributeError):
+        return "#ffffff"
+    return value.lower() if isinstance(value, str) and HEX.match(value) else "#ffffff"
 
 
 def update(name: str, change: Callable[[dict], dict | None]) -> dict:

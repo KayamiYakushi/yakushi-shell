@@ -2,7 +2,7 @@ import QtQuick
 import "../"
 
 // Top bar settings: the "topbar" section of the config (Config.topbar,
-// written by Settings -> Top Bar), checked and filled in with defaults.
+// written by Settings -> Appearance -> Top Bar), checked and filled in with defaults.
 // The accent colour follows Config.appearance. Both apply the moment the
 // config file changes (inotify); nothing polls and nothing needs a ping.
 Item {

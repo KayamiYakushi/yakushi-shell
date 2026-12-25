@@ -55,7 +55,7 @@ optdepends=(
     'pacman-contrib: Settings -> Security update check'
     'lm_sensors: temperatures in the top bar'
     'pciutils: the GPU name in Settings -> System'
-    'sddm: the Yakushi login screen (Settings -> Login Screen)'
+    'sddm: the Yakushi login screen (Settings -> Environment -> Login Screen)'
 )
 makedepends=('git')
 backup=('etc/pam.d/yakushi-lock' 'usr/share/sddm/themes/yakushi/theme.conf')
@@ -68,7 +68,7 @@ pkgver() {
     printf 'r%s.%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
 }
 
-# every shortcut is listed in Settings -> Keybinds and found by asking
+# every shortcut is listed in Settings -> Input -> Keybinds and found by asking
 check() {
     cd "$pkgname"
     python scripts/check-keybinds.py .

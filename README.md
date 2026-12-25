@@ -75,11 +75,11 @@ that file, and `git pull` stops when the file changed there as well.
 | Keys | |
 |---|---|
 | SUPER + Space | Apps (Tab: clipboard history) |
-| SUPER + SHIFT + V | Clipboard history (can be turned off in Settings -> Programs -> Default Apps) |
+| SUPER + SHIFT + V | Clipboard history (can be turned off in Settings -> Environment -> Screenshots & Clipboard) |
 | SUPER + I | Settings |
 | SUPER + Q / E / B | Terminal / files / browser |
 | SUPER + W | Wallpapers (put your pictures in `~/Pictures/Wallpapers`) |
-| SUPER + SHIFT + S | Screenshot of an area (CTRL instead of SHIFT: the window; SUPER + Delete: the screen). Clipboard only, unless Settings -> Programs -> Default Apps saves them too |
+| SUPER + SHIFT + S | Screenshot of an area (CTRL instead of SHIFT: the window; SUPER + Delete: the screen). Clipboard only, unless Settings -> Environment -> Screenshots & Clipboard saves them too |
 | SUPER + SHIFT + C | Colour picker: point, click, the hex code (`#RRGGBB`) is on the clipboard. Esc cancels |
 | SUPER + Tab | Lock |
 | SUPER + ` | Power menu |
@@ -90,7 +90,7 @@ that file, and `git pull` stops when the file changed there as well.
 Settings opens with the cursor in its search field: type what you are
 looking for, in English or Turkish, typos and all ("curosr", "mouse imlecini
 değiştir"), and Enter takes you to the setting and lights it up. Settings ->
-Programs -> CLEAN UP finds leftovers of removed programs, old backups,
+Programs -> Clean Up finds leftovers of removed programs, old backups,
 broken links, caches and old packages; your files go to an undo-able trash.
 
 Every shortcut can be changed in Settings -> Input -> Keybinds. Its search
@@ -184,6 +184,21 @@ sudo pacman -S --needed headsetcontrol
 sudo install -Dm644 packaging/70-yakushi-headset.rules -t /etc/udev/rules.d/
 ```
 
+## Terminals
+
+Settings -> Appearance -> Terminal gives your terminal the shell's colours,
+opacity, padding and blur. Which one is yours is set in Settings -> Programs
+-> Default Apps; `yakushi` opens its own terminal programs in it too.
+
+| Terminal | How |
+|---|---|
+| kitty, Ghostty, Alacritty, foot, WezTerm, Konsole | Colours, opacity and padding through a theme file next to its own config, plus the line that loads it. |
+| GNOME Terminal, Ptyxis, Console, COSMIC, Xfce, Rio, Contour, Tilix, Terminator, MATE, LXDE, LXQt, Deepin, Terminology, Sakura, Black Box, cool-retro-term, st, urxvt, xterm, Yakuake, Guake, Tilda | Colours through the standard escape codes, sent by your shell (fish, bash, zsh) when a window opens; opacity is a Hyprland window rule. |
+| Warp, Tabby, Hyper, Wave | Opacity and blur only: they draw their own colours. |
+
+Turning it off takes every added line and file out again. A terminal that is
+missing here is one line in `scripts/yakushi_terminals.py`.
+
 ## Hyprland
 
 What the shell needs from Hyprland (the starter in [`hypr/`](hypr/) has
@@ -208,7 +223,7 @@ all of it):
 "yakushi unfreeze"            -- SUPER + CTRL + Escape
 ```
 
-The launcher animates itself (Settings -> Appearance -> Theme), so
+The launcher animates itself (Settings -> Appearance -> Launcher), so
 Hyprland's fade is turned off for its layer, with a blur behind the card:
 
 ```lua

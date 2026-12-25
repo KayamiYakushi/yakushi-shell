@@ -66,7 +66,7 @@ ShellRoot {
     }
 
     // Is the screen being recorded, the microphone heard: two of the bar's
-    // dots light up. Switched off in Settings -> Top Bar, nothing of it runs.
+    // dots light up. Switched off in Settings -> Appearance -> Top Bar, nothing of it runs.
     Loader {
         id: barPrivacy
 

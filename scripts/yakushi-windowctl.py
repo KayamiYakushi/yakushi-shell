@@ -23,47 +23,13 @@ Runs only when called.
 from __future__ import annotations
 
 import json
-import os
 import re
 import subprocess
 import sys
 
 import yakushi_paths as paths
+from yakushi_files import write_safely
 import yakushi_config as config
-
-
-def write_safely(path, text: str) -> None:
-    """Write a config file in place (same file, so watchers and symlinks keep
-    working), but only after a trial copy proved the disk has room for it: on
-    a full disk the old file stays whole instead of ending up empty."""
-    real = os.path.realpath(path)
-    data = text.encode()
-    trial = os.path.join(os.path.dirname(real), "." + os.path.basename(real) + ".yakushi-new")
-    try:
-        with open(trial, "wb") as f:
-            f.write(data)
-            f.flush()
-            os.fsync(f.fileno())
-    finally:
-        try:
-            os.unlink(trial)
-        except OSError:
-            pass
-    try:
-        with open(real, "rb") as f:
-            old = f.read()
-    except FileNotFoundError:
-        old = None
-    try:
-        with open(real, "r+b" if old is not None else "wb") as f:
-            f.write(data)
-            f.truncate()
-    except OSError:
-        if old is not None:                      # put the old one back
-            with open(real, "r+b") as f:
-                f.write(old)
-                f.truncate()
-        raise
 
 
 HYPR = paths.HYPR
@@ -140,18 +106,8 @@ def load_decor() -> dict:
     return state
 
 
-def accent() -> str:
-    try:
-        value = config.section("appearance").get("accent")
-        if isinstance(value, str) and HEX.match(value):
-            return value.lower()
-    except (OSError, ValueError, AttributeError):
-        pass
-    return "#ffffff"
-
-
 def lua_config(state: dict) -> str:
-    colour = accent() if state["border_color"] == "accent" else state["border_color"].lower()
+    colour = config.accent() if state["border_color"] == "accent" else state["border_color"].lower()
     rgb = colour[1:]
     border = state["border_size"] if state["border"] else 0
     return (
@@ -196,7 +152,7 @@ def apply_decor_live(state: dict, lua: str) -> None:
     except (OSError, subprocess.TimeoutExpired):
         return  # Not in a Hyprland session: applies at login.
 
-    colour = accent() if state["border_color"] == "accent" else state["border_color"].lower()
+    colour = config.accent() if state["border_color"] == "accent" else state["border_color"].lower()
     rgb = colour[1:]
     for keyword, value in (
         ("general:border_size", str(state["border_size"] if state["border"] else 0)),
@@ -242,7 +198,7 @@ def get() -> None:
     if missing:
         fail("Could not find " + ", ".join(missing) + " in hyprland.lua.")
 
-    emit({"ok": True, **values, **load_decor(), "accent": accent()})
+    emit({"ok": True, **values, **load_decor(), "accent": config.accent()})
 
 
 def apply_live(keyword: str, value: int) -> None:

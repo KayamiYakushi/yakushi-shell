@@ -55,8 +55,8 @@ PanelWindow {
     WlrLayershell.namespace: "yakushi-launcher"
     WlrLayershell.keyboardFocus: showing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-    // Clipboard history can be turned off (Settings -> Default
-    // Apps): then there is no clipboard side at all.
+    // Clipboard history can be turned off (Settings ->
+    // Environment): then there is no clipboard side at all.
     readonly property bool clipboardOn: Config.launcher.clipboard !== false
 
     function open(which) {
@@ -84,13 +84,13 @@ PanelWindow {
             open(mode === "apps" ? "clipboard" : "apps")
     }
 
-    // Opening / closing time, Settings -> Appearance -> Theme (0 = none)
+    // Opening / closing time, Settings -> Appearance -> Launcher (0 = none)
     readonly property int animation: {
         var ms = Config.launcher.animationMs
         return typeof ms === "number" ? Math.max(0, Math.min(1000, Math.round(ms))) : 480
     }
 
-    // Card opacity, Settings -> Appearance -> Theme; until set there it
+    // Card opacity, Settings -> Appearance -> Launcher; until set there it
     // follows the panel opacity (Glass)
     readonly property real backdropOpacity: {
         var o = Config.launcher.opacity

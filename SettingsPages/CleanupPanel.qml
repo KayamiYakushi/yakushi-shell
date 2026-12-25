@@ -3,13 +3,13 @@ import Quickshell
 import Quickshell.Io
 import "../"
 
-// Settings -> Programs -> CLEAN UP
+// Settings -> Programs -> Clean Up
 //
 // SCAN finds what a careful hand clean-up would: leftovers of programs that
 // are gone, old backups and copies, broken links, caches, old packages.
 // Untick what you want to keep, then CLEAN (twice, as a second look).
 // scripts/yakushi-cleanctl.py does the work: your files go to the Yakushi
-// trash (REMOVED BEFORE -> UNDO), caches are deleted, package steps ask for
+// trash (REMOVED -> UNDO), caches are deleted, package steps ask for
 // your password here, in the footer.
 Item {
     id: panel
@@ -206,7 +206,7 @@ Item {
             maximumLineCount: 2
             elide: Text.ElideRight
             text: panel.scanned
-                ? "Untick what you want to keep. Your files go to the Yakushi trash (REMOVED BEFORE -> UNDO); caches are deleted."
+                ? "Untick what you want to keep. Your files go to the Yakushi trash (REMOVED -> UNDO); caches are deleted."
                 : "SCAN looks for leftovers of removed programs, old backups and copies, broken links, caches and old packages. Nothing changes until you press CLEAN."
             color: Theme.inkSoft
             font.family: Theme.mono

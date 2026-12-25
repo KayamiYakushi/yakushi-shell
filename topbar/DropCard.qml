@@ -23,7 +23,6 @@ Item {
 
     default property alias content: inner.data
     readonly property bool hovered: hover.hovered
-    readonly property real innerWidth: inner.width
 
     // Fits under the flat part of a narrow island.
     readonly property real fullWidth: Math.max(minWidth, Math.min(

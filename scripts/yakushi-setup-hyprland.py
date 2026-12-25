@@ -29,13 +29,12 @@ import time
 from pathlib import Path
 
 import yakushi_paths as paths
+import yakushi_terminals as terminals
 
 STARTER = paths.SHELL / "hypr"
 FILES = ("hyprland.lua", "keybinds.lua", "rules.lua", "monitors.lua", "xdph.conf")
 
 # first one found wins
-TERMINALS = ["kitty", "foot", "alacritty", "ghostty", "wezterm", "konsole",
-             "gnome-terminal", "xfce4-terminal"]
 FILE_MANAGERS = [("nautilus", "nautilus --new-window"), ("dolphin", "dolphin"),
                  ("thunar", "thunar"), ("nemo", "nemo"), ("pcmanfm-qt", "pcmanfm-qt"),
                  ("pcmanfm", "pcmanfm")]
@@ -81,7 +80,7 @@ def keyboard_layout() -> str:
 
 def detected() -> dict[str, str]:
     values = {
-        "TERMINAL": first_on_path(TERMINALS, "kitty"),
+        "TERMINAL": next((" ".join(terminals.start(n)) for n in terminals.found()), "kitty"),
         "FILE_MANAGER": file_manager(),
         "BROWSER": first_on_path(BROWSERS, "firefox"),
         "KB_LAYOUT": keyboard_layout(),
@@ -180,7 +179,7 @@ def main() -> None:
             os.rename(backup, target)          # put yours back as it was
         raise
 
-    say(f"\nDone. Hyprland reloads it by itself.")
+    say("\nDone. Hyprland reloads it by itself.")
     if backup:
         say(f"Your old config: {backup}")
     say("Log out and back in once so the startup programs (yakushi login, ...) run.")

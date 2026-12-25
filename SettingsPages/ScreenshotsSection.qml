@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 import "../"
 
-// Settings -> Programs -> Default Apps -> Screenshots (the section at the bottom)
+// Settings -> Environment -> Screenshots & Clipboard
 //
 // Every screenshot goes to the clipboard. Writing it to a file as well is
 // off until you turn it on here, so no folder fills up on its own. Saved by

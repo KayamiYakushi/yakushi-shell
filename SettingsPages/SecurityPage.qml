@@ -18,7 +18,7 @@ import "../"
 //             settings), disk encryption, Secure Boot
 //   GUARD     what changed in the places an intruder would use to stay, and
 //             failed password attempts, sudo use, SSH logins
-//   APPS      what each Flatpak app reaches outside its sandbox; a click cuts
+//   SANDBOX   what each Flatpak app reaches outside its sandbox; a click cuts
 //             one thing or gives it back (your own override, no password)
 //   SCAN      every system file compared with its package, and programs
 //             with root rights that no package installed (on demand)
@@ -32,7 +32,7 @@ Item {
 
     property var hostWindow: null
 
-    // the open tab: 0 shield, 1 guard, 2 apps, 3 scan
+    // the open tab: 0 shield, 1 guard, 2 sandbox, 3 scan
     readonly property int tab: hostWindow ? hostWindow.tab : 0
 
     onTabChanged: scroll.contentY = 0
@@ -734,7 +734,7 @@ Item {
 
             textFormat: Text.PlainText
             x: 32
-            width: 50
+            width: 54
             anchors.verticalCenter: parent.verticalCenter
             text: sentry.name
             color: sentry.here || sentryMouse.containsMouse ? Theme.ink : Theme.inkSoft
@@ -1097,7 +1097,7 @@ Item {
             Sentry {
                 host: page
                 opens: 2
-                name: "APPS"
+                name: "SANDBOX"
                 voted: false
                 say: page.st === null ? "…" : page.apps.length === 0 ? "all boxed in" : page.apps.length + " reach out"
             }

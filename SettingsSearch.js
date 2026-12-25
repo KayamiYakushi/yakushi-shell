@@ -64,7 +64,7 @@ var INDEX = [
         pl: "menedżer zadań procesy uruchomione programy zakończ zawieszony usługa" } },
 
     // ---- Programs
-    { page: "Programs", find: ["INSTALLED"], title: "Remove programs", keys: {
+    { page: "Installed", find: ["INSTALLED"], title: "Remove programs", keys: {
         en: "programs apps uninstall remove delete installed packages package flatpak",
         tr: "program uygulama kaldır sil silme yüklü paket",
         de: "programme deinstallieren entfernen löschen installiert pakete",
@@ -74,7 +74,7 @@ var INDEX = [
         it: "programmi disinstallare rimuovere eliminare installati pacchetti",
         ru: "программы приложения удалить установленные пакеты",
         pl: "programy aplikacje odinstaluj usuń zainstalowane pakiety" } },
-    { page: "Programs", find: ["REMOVED BEFORE"], title: "Undo a removal", keys: {
+    { page: "Removed", find: ["REMOVED"], title: "Undo a removal", keys: {
         en: "undo restore removed reinstall put back",
         tr: "geri al geri yükle silinen kaldırılan",
         de: "rückgängig wiederherstellen entfernt neu installieren",
@@ -84,7 +84,7 @@ var INDEX = [
         it: "annulla ripristina rimossi reinstallare",
         ru: "отменить восстановить удалённые переустановить",
         pl: "cofnij przywróć usunięte zainstaluj ponownie" } },
-    { page: "Programs", find: ["CLEAN UP"], title: "Clean up the computer", keys: {
+    { page: "Clean Up", find: ["CLEAN UP"], title: "Clean up the computer", keys: {
         en: "clean cleanup clean up junk cache caches free space disk space leftovers backups orphans tidy",
         tr: "temizlik temizle temizleme çöp gereksiz önbellek yer aç alan boşalt artık kalıntı yedek disk",
         de: "aufräumen bereinigen säubern müll cache speicherplatz freigeben reste",
@@ -142,7 +142,7 @@ var INDEX = [
         de: "anmeldungen falsches passwort", es: "inicios de sesión contraseña incorrecta",
         fr: "connexions mot de passe incorrect", pt: "logins senha errada", it: "accessi password errata",
         ru: "входы неверный пароль", pl: "logowania błędne hasło" } },
-    { page: "Apps", find: ["APP SANDBOX"], title: "App sandbox (Flatpak permissions)", keys: {
+    { page: "Sandbox", find: ["APP SANDBOX"], title: "App sandbox (Flatpak permissions)", keys: {
         en: "app sandbox flatpak permissions camera devices access files what apps can reach",
         tr: "uygulama izinleri izin kamera erişim korumalı alan dosya aygıt",
         de: "app berechtigungen kamera zugriff sandbox", es: "permisos de aplicaciones cámara acceso",
@@ -192,13 +192,13 @@ var INDEX = [
         tr: "panel saydamlık şeffaflık cam ayarlar paneli", de: "panel transparenz glas",
         es: "transparencia del panel", fr: "transparence du panneau", pt: "transparência do painel",
         it: "trasparenza del pannello", ru: "прозрачность панели", pl: "przezroczystość panelu" } },
-    { page: "Theme", find: ["Opening animation"], title: "Launcher animation speed", keys: {
+    { page: "Launcher", find: ["Opening animation"], title: "Launcher animation speed", keys: {
         en: "launcher animation speed opening app menu start menu",
         tr: "başlatıcı animasyon hız açılış uygulama menüsü", de: "starter animation geschwindigkeit startmenü",
         es: "lanzador animación velocidad menú de inicio", fr: "lanceur animation vitesse menu démarrer",
         pt: "lançador animação velocidade menu iniciar", it: "launcher animazione velocità menu start",
         ru: "лаунчер анимация скорость меню запуска", pl: "launcher animacja szybkość menu start" } },
-    { page: "Theme", find: ["Launcher opacity"], title: "Launcher opacity", keys: {
+    { page: "Launcher", find: ["Launcher opacity"], title: "Launcher opacity", keys: {
         en: "launcher opacity transparency transparent app menu start menu background",
         tr: "başlatıcı saydamlık şeffaflık opaklık uygulama menüsü arka plan",
         de: "starter transparenz deckkraft startmenü", es: "lanzador transparencia opacidad menú de inicio",
@@ -227,24 +227,24 @@ var INDEX = [
         en: "border outline frame window border colour", tr: "kenarlık çerçeve pencere kenarı",
         de: "rahmen fensterrahmen", es: "borde marco", fr: "bordure cadre", pt: "borda moldura",
         it: "bordo cornice", ru: "рамка граница окна", pl: "obramowanie ramka" } },
-    { page: "App Look", find: ["Match terminal colours"], title: "Terminal colours", keys: {
-        en: "terminal colours colors kitty fish console", tr: "terminal renkleri konsol",
+    { page: "Terminal", find: ["Match terminal colours"], title: "Terminal colours", keys: {
+        en: "terminal colours colors kitty ghostty alacritty foot wezterm konsole fish console", tr: "terminal renkleri konsol",
         de: "terminal farben konsole", es: "colores del terminal consola", fr: "couleurs du terminal console",
         pt: "cores do terminal console", it: "colori del terminale console", ru: "цвета терминала консоль",
         pl: "kolory terminala konsola" } },
-    { page: "App Look", find: ["Terminal opacity"], title: "Terminal transparency", keys: {
+    { page: "Terminal", find: ["Terminal opacity"], title: "Terminal transparency", keys: {
         en: "terminal opacity transparency transparent kitty", tr: "terminal saydamlık şeffaflık",
         de: "terminal transparenz", es: "transparencia del terminal", fr: "transparence du terminal",
         pt: "transparência do terminal", it: "trasparenza del terminale", ru: "прозрачность терминала",
         pl: "przezroczystość terminala" } },
-    { page: "App Look", find: ["Terminal padding"], title: "Terminal padding", keys: {
+    { page: "Terminal", find: ["Terminal padding"], title: "Terminal padding", keys: {
         en: "terminal padding space edge margin gap border kitty text inset",
         tr: "terminal kenar boşluk boşluğu kenarlardan iç boşluk dolgu yazı",
         de: "terminal innenabstand abstand rand", es: "relleno espacio margen del terminal",
         fr: "marge intérieure espacement bord du terminal", pt: "preenchimento espaço margem do terminal",
         it: "spaziatura margine bordo del terminale", ru: "отступ поля терминала край",
         pl: "dopełnienie odstęp margines terminala" } },
-    { page: "App Look", find: ["Background blur"], title: "Terminal blur", keys: {
+    { page: "Terminal", find: ["Background blur"], title: "Terminal blur", keys: {
         en: "blur background blur frosted terminal", tr: "bulanıklık bulanık", de: "unschärfe weichzeichnen",
         es: "desenfoque", fr: "flou", pt: "desfoque", it: "sfocatura", ru: "размытие", pl: "rozmycie" } },
 
@@ -384,13 +384,13 @@ var INDEX = [
         en: "shell login shell fish bash zsh", tr: "kabuk", de: "shell", es: "intérprete de comandos",
         fr: "interpréteur de commandes", pt: "interpretador de comandos", it: "shell", ru: "оболочка",
         pl: "powłoka" } },
-    { page: "Default Apps", find: ["Also save to a folder"], title: "Screenshots", keys: {
+    { page: "Screenshots & Clipboard", find: ["Also save to a folder"], title: "Screenshots", keys: {
         en: "screenshot screenshots screen capture snip print screen save folder",
         tr: "ekran görüntüsü ekran alıntısı ss kaydet klasör", de: "bildschirmfoto screenshot speichern ordner",
         es: "captura de pantalla guardar carpeta", fr: "capture d'écran enregistrer dossier",
         pt: "captura de tela salvar pasta", it: "cattura schermo salvare cartella",
         ru: "снимок экрана скриншот сохранить папка", pl: "zrzut ekranu zapisz folder" } },
-    { page: "Default Apps", find: ["Clipboard history"], title: "Clipboard history", keys: {
+    { page: "Screenshots & Clipboard", find: ["Clipboard history"], title: "Clipboard history", keys: {
         en: "clipboard history copy paste copied", tr: "pano geçmişi kopyala yapıştır kopyalanan",
         de: "zwischenablage verlauf kopieren einfügen", es: "portapapeles historial copiar pegar",
         fr: "presse-papiers historique copier coller", pt: "área de transferência histórico copiar colar",

@@ -9,7 +9,7 @@ import "../"
 
 // The island: a notch hanging from the top edge of the screen, joined to
 // the edge by 45-degree shoulders, with cut lower corners (Theme.cut).
-// Modules are laid out in the order chosen in Settings -> Top Bar; the
+// Modules are laid out in the order chosen in Settings -> Appearance -> Top Bar; the
 // last two dots between them turn red while the screen is recorded and
 // green while the microphone is heard.
 //

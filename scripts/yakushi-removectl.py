@@ -59,6 +59,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import yakushi_paths as paths
+from yakushi_terminals import first_program
 
 HERE = paths.SCRIPTS
 HOME = paths.HOME
@@ -94,8 +95,7 @@ KERNEL_EXTRA = re.compile(r"^linux.*-(headers|docs)$")      # these may go
 
 # Yakushi uses these for one feature each: allowed, with a warning
 SOFT = {
-    "kitty": "the default terminal (SUPER + Q)", "nautilus": "the default file manager (SUPER + E)",
-    "firefox": "the default browser (SUPER + B)", "wl-clipboard": "copy and paste in scripts",
+    "wl-clipboard": "copy and paste in scripts",
     "cliphist": "clipboard history (SUPER + V)", "libnotify": "test notifications (Settings)", "grim": "screenshots", "slurp": "area screenshots",
     "brightnessctl": "screen brightness keys", "hyprsunset": "night light",
     "playerctl": "now playing in the top bar", "pavucontrol": "advanced sound settings", "cava": "the visualizer",
@@ -106,6 +106,27 @@ SOFT = {
     "qt6-imageformats": "picture formats", "hyprtoolkit": "Hyprland dialogs",
     "headsetcontrol": "the battery of wireless headsets",
 }
+
+
+def default_apps() -> dict[str, str]:
+    """package -> what stops working, for the apps SUPER + Q / E / B open
+    (hyprland.lua). The package is the one that owns the command."""
+    try:
+        text = (paths.HYPR / "hyprland.lua").read_text(encoding="utf-8")
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for var, what in (("terminal", "the default terminal (SUPER + Q)"),
+                      ("fileManager", "the default file manager (SUPER + E)"),
+                      ("browser", "the default browser (SUPER + B)")):
+        match = re.search(rf"""^\s*(?:local\s+)?{var}\s*=\s*(["'])(.+?)\1""", text, re.M)
+        command = shutil.which(first_program(match.group(2))) if match else None
+        if command:
+            owner = subprocess.run(["pacman", "-Qqo", command], capture_output=True, text=True).stdout.strip()
+            if owner:
+                out[owner] = what
+    return out
+
 
 # where some well-known apps keep their data (paths under your home folder)
 KNOWN_DATA = {
@@ -154,7 +175,7 @@ def known_path(rel: str) -> Path:
 
 
 # folders Yakushi itself manages or writes to
-YAKUSHI_DIRS = {"hypr", "quickshell", "hyprpolkitagent", "qt6ct", "fish", "kitty", "yakushi",
+YAKUSHI_DIRS = {"hypr", "quickshell", "hyprpolkitagent", "qt6ct", "fish", "yakushi",
                 "yakushi-trash", "yakushi-shell", "gtk-3.0", "gtk-4.0", "systemd", "autostart", "applications", "icons", "fonts"}
 GENERIC = {"python", "lib", "share", "config", "data", "cache", "bin", "gtk", "qt", "x11", "fonts", "icons", "themes",
            "sounds", "applications", "systemd", "dbus", "pulse", "pipewire", "mime", "user", "default", "common",
@@ -611,7 +632,8 @@ def plan(request: dict) -> dict:
                                   "explicit": info.get("explicit", False), "desc": info.get("desc", ""),
                                   "why": "you chose it" if n in targets else ("installed by you" if info.get("explicit") else "a dependency nothing else needs")})
         out["protected"] = [{"name": n, "reason": protected(n, kernel)} for n in names if protected(n, kernel)]
-        out["soft"] = [{"name": n, "reason": SOFT[n]} for n in names if n in SOFT]
+        soft = {**SOFT, **default_apps()}
+        out["soft"] = [{"name": n, "reason": soft[n]} for n in names if n in soft]
         out.update(units=units, files=found, running=running, mentions=found_mentions, notInRepos=norepo,
                    freed=sum(r["size"] for r in out["remove"]), needsRoot=bool(names))
 

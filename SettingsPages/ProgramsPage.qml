@@ -3,15 +3,17 @@ import Quickshell
 import Quickshell.Io
 import "../"
 
-// Settings -> Programs: remove a program without leaving anything behind.
+// Settings -> Programs -> Installed, Removed and Clean Up: remove a program
+// without leaving anything behind. One file for the three tabs: they share
+// the catalog and the trash.
 //
 // The page asks scripts/yakushi-removectl.py for the whole catalog once
 // (every pacman package, every Flatpak app, what the Yakushi trash holds) and
 // then searches, sorts and counts it itself: typing starts no program.
 //
-// Views: "search" (pick one, or tick several), "plan" (everything removing
-// them would do; nothing changed yet) and "removed" (earlier removals, with
-// UNDO). Removing: one password prompt (none for Flatpak apps installed for
+// Views: "search" (pick one, or tick several) and "plan" (everything removing
+// them would do; nothing changed yet) on Installed, "removed" (earlier
+// removals, with UNDO) and "clean" (CleanupPanel) on the other two. Removing: one password prompt (none for Flatpak apps installed for
 // your user only), pacman -Rns / flatpak uninstall, your files moved to the
 // Yakushi trash. Tasks -> REMOVE PACKAGE opens this page on that program's
 // plan (SettingsWindow.openPrograms).
@@ -64,6 +66,18 @@ Item {
 
     // ---- a request from Tasks (REMOVE PACKAGE)
     onHostWindowChanged: takeRequest()
+
+    // ---- the open tab: 0 installed, 1 removed, 2 clean up
+    readonly property int tab: hostWindow ? hostWindow.tab : 0
+
+    onTabChanged: {
+        if (tab === 0 && (view === "removed" || view === "clean"))
+            openSearch()
+        else if (tab === 1 && view !== "removed")
+            openRemoved()
+        else if (tab === 2 && view !== "clean")
+            openClean()
+    }
 
     function takeRequest() {
         if (!hostWindow || !hostWindow.pendingRemove)
@@ -464,6 +478,8 @@ Item {
                     panel.doneId = ""
                     panel.plan = null
                     panel.view = "removed"
+                    if (panel.hostWindow)
+                        panel.hostWindow.tab = 1
                 }
                 trashJob.command = ["python3", panel.helper, "removed"]
                 Qt.callLater(function() { trashJob.running = true })
@@ -679,29 +695,13 @@ Item {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        // the views go under the heading when both do not fit on one line
-        readonly property bool stacked: heading.needed + views.width + 18 > width
-        height: stacked ? 36 + 12 + views.height : 36
+        height: 36
 
         PageTitle {
-            id: heading
-
             anchors.left: parent.left
-            anchors.right: head.stacked ? parent.right : views.left
-            anchors.rightMargin: head.stacked ? 0 : 18
-            y: (36 - height) / 2
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
             title: "PROGRAMS"
-        }
-
-        Segmented {
-            id: views
-
-            x: head.stacked ? 0 : head.width - width
-            y: head.stacked ? 36 + 12 : 0
-            current: panel.view
-            options: [["search", "INSTALLED"], ["removed", "REMOVED BEFORE"], ["clean", "CLEAN UP"]]
-            counts: panel.history.length ? { removed: panel.history.length } : ({})
-            onChose: key => key === "search" ? panel.openSearch() : key === "removed" ? panel.openRemoved() : panel.openClean()
         }
     }
 
@@ -1745,22 +1745,36 @@ Item {
     }
 
     // ==================================================================
-    // removed before: the Yakushi trash, with UNDO
+    // clean up: loaded the first time its tab opens, then kept (its scan)
     // ==================================================================
-    CleanupPanel {
-        visible: panel.view === "clean"
+    Loader {
+        id: cleanup
+
+        readonly property bool wanted: panel.view === "clean"
+
+        active: false
+        onWantedChanged: if (wanted) active = true
+        source: "CleanupPanel.qml"
+        visible: wanted
         anchors.top: head.bottom
         anchors.topMargin: 22
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
+    }
 
-        onCleaned: {
+    Connections {
+        target: cleanup.item
+
+        function onCleaned() {
             trashJob.command = ["python3", panel.helper, "removed"]     // the count on top
             trashJob.running = true
         }
     }
 
+    // ==================================================================
+    // removed: the Yakushi trash, with UNDO
+    // ==================================================================
     Item {
         id: removedView
 

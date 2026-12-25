@@ -64,7 +64,7 @@ DEFAULT_ORDER = [
     "power",
 ]
 
-# Modules a fresh config starts without (put on in Settings -> Top Bar)
+# Modules a fresh config starts without (put on in Settings -> Appearance -> Top Bar)
 DEFAULT_OFF = ("tray",)
 
 VISUALIZER_MODES = ("hover", "always", "off")

@@ -17,14 +17,6 @@ PanelWindow {
     property bool showing: false
     property int page: 0
 
-    // An outside dialog (the SDDM file chooser) needs the screen for a
-    // moment: Settings steps back while any is open.
-    property int dialogs: 0
-    readonly property bool stepAside: dialogs > 0
-
-    function beginExternalDialog() { dialogs += 1 }
-    function endExternalDialog() { dialogs = Math.max(0, dialogs - 1) }
-
     // show(), or show("Tasks") to open on that page (a tab's name opens
     // that tab: show("Keybinds"))
     function show(start) {
@@ -45,8 +37,7 @@ PanelWindow {
 
     // where a page or a tab is, by its name, its file or the name it had
     // before ("keybinds", "Default Apps", "App Look", "desktop"):
-    // { page, tab }, or null. Two tabs share the name Apps: "apps" is
-    // Security's, "app look" is Appearance's.
+    // { page, tab }, or null.
     function locate(name) {
         function plain(text) {
             return String(text).toLowerCase().replace(/[^a-z&]/g, "")
@@ -242,12 +233,12 @@ PanelWindow {
     // hyprland keybinds.lua looks for this name: while Settings is open,
     // SUPER + mouse goes to Settings instead of moving / resizing windows
     WlrLayershell.namespace: "yakushi-settings"
-    WlrLayershell.layer: stepAside ? WlrLayer.Bottom : WlrLayer.Overlay
-    WlrLayershell.keyboardFocus: showing && !stepAside ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: showing ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     // Takes no input at all while closed.
     mask: Region {
-        item: settings.showing && !settings.stepAside ? outside : null
+        item: settings.showing ? outside : null
     }
 
     ThemeState {
@@ -261,26 +252,32 @@ PanelWindow {
         { name: "System",       jp: "システム",       file: "SystemPage",      glyph: "󰒓" },
         { name: "Tasks",        jp: "タスク",         file: "TasksPage",       glyph: String.fromCodePoint(0xF04C5) },
         { name: "Programs",     jp: "プログラム",     glyph: String.fromCodePoint(0xF03D7), tabs: [
-            { name: "Programs",         file: "ProgramsPage" },
+            // one file for the first three: they share the catalog and the trash
+            { name: "Installed",        file: "ProgramsPage" },
+            { name: "Removed",          file: "ProgramsPage" },
+            { name: "Clean Up",         file: "ProgramsPage" },
             { name: "Default Apps",     file: "DefaultAppsPage" }
         ] },
         // one file for the whole group: its tabs share what the page has read
         { name: "Security",     jp: "セキュリティ",   glyph: String.fromCodePoint(0xF0565), tabs: [
             { name: "Shield",           file: "SecurityPage" },
             { name: "Guard",            file: "SecurityPage" },
-            { name: "Apps",             file: "SecurityPage" },
+            { name: "Sandbox",          file: "SecurityPage" },
             { name: "Scan",             file: "SecurityPage" }
         ] },
         // how everything looks: the shell's own colours, its bar, the
-        // windows, and the apps you open
+        // launcher, the windows, and the apps and the terminal you open
         { name: "Appearance",   jp: "外観",           glyph: "󰏘", tabs: [
             { name: "Theme",            file: "ThemePage" },
             { name: "Top Bar",          file: "TopBarPage" },
+            { name: "Launcher",         file: "LauncherPage" },
             { name: "Windows",          file: "WindowsPage" },
-            { name: "Apps",             file: "AppLookPage" }
+            { name: "Apps",             file: "AppLookPage" },
+            { name: "Terminal",         file: "TerminalPage" }
         ] },
         { name: "Environment",  jp: "環境",           glyph: String.fromCodePoint(0xF0A07), was: "Desktop", tabs: [
             { name: "Notifications",    file: "NotificationsPage" },
+            { name: "Screenshots & Clipboard", file: "CapturePage" },
             { name: "Login Screen",     file: "LoginScreenPage" }
         ] },
         { name: "Input",        jp: "入力",           glyph: "󰍽", tabs: [
@@ -330,20 +327,20 @@ PanelWindow {
         // and when nothing has the keyboard focus (after a text field let go)
         Shortcut {
             sequence: "Escape"
-            enabled: settings.showing && !settings.stepAside && outside.Window.activeFocusItem === null
+            enabled: settings.showing && outside.Window.activeFocusItem === null
             onActivated: picker.opened ? picker.dismiss() : settings.hide()
         }
 
         // the tabs of a group: Ctrl + Tab, Ctrl + Shift + Tab
         Shortcut {
             sequence: "Ctrl+Tab"
-            enabled: settings.showing && !settings.stepAside && !picker.opened && !!settings.pages[settings.page].tabs
+            enabled: settings.showing && !picker.opened && !!settings.pages[settings.page].tabs
             onActivated: settings.nextTab(1)
         }
 
         Shortcut {
             sequences: ["Ctrl+Shift+Tab", "Ctrl+Backtab"]
-            enabled: settings.showing && !settings.stepAside && !picker.opened && !!settings.pages[settings.page].tabs
+            enabled: settings.showing && !picker.opened && !!settings.pages[settings.page].tabs
             onActivated: settings.nextTab(-1)
         }
 

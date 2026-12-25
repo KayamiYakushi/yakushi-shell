@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every shortcut belongs in Settings -> Keybinds, findable in words.
+"""Every shortcut belongs in Settings -> Input -> Keybinds, findable in words.
 
 Run by the package build (PKGBUILD check()); fails when:
   * hypr/keybinds.lua binds keys without a "-- YAKUSHI_BIND" marker line

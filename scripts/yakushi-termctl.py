@@ -7,12 +7,12 @@ Commands:
     disable     Turn matching off and undo every change.
     sync        Re-apply after the accent changed (no-op while off).
     opacity <0.30..1.00>
-                Terminal background opacity (kitty, alacritty, foot,
-                ghostty). Until set here, your own opacity setting stays.
+                Terminal background opacity. Until set here, your own
+                opacity setting stays.
     padding <0..40>
                 Space between the text and the window edge, in pixels
-                (kitty, alacritty, foot, ghostty). Until set here, your own
-                padding setting stays.
+                (the terminals with a config of their own below). Until set
+                here, your own padding setting stays.
     blur on|off Blur behind terminal windows (done by Hyprland, so it works
                 for every terminal). Turning it on below ~97% opacity
                 lowers the opacity to 85% so the blur can be seen.
@@ -25,14 +25,22 @@ What it touches (only for programs that are installed):
               kitty.conf; running kitty windows reload instantly (SIGUSR1).
     alacritty ~/.config/alacritty/yakushi-theme.toml + an `import` entry;
               alacritty reloads it by itself.
-    foot      ~/.config/foot/yakushi-theme.ini + an `include=` line
-              (new windows).
-    ghostty   ~/.config/ghostty/yakushi-theme + a `config-file =` line
-              (new windows).
+    foot      ~/.config/foot/yakushi-theme.ini + an `include=` line.
+    ghostty   ~/.config/ghostty/yakushi-theme + a `config-file =` line;
+              running windows reload (SIGUSR2).
+    wezterm   ~/.config/wezterm/yakushi-theme.lua + one line before the
+              `return config` of wezterm.lua; wezterm reloads it by itself.
+    konsole   ~/.local/share/konsole/yakushi-theme.{colorscheme,profile}: a
+              profile on top of your own, made the default in konsolerc.
+    the rest  GNOME Terminal, Ptyxis, Console, Xfce, Rio, xterm, st, ...
+              (yakushi_terminals.py): the colours are told to the terminal
+              itself with the standard escape codes (OSC 4, 10, 11, ...), at
+              once in open windows and by the shell in new ones: fish through
+              its file below, bash and zsh through one line in ~/.bashrc or
+              ~/.zshrc. Their opacity is a Hyprland window rule.
     Hyprland  ~/.config/hypr/terminal.local.lua (blur strength, a no-blur
-              rule for terminals when blur is off, and an opacity rule when
-              your default terminal has no colour support here, e.g.
-              wezterm/konsole) + one `dofile` line in hyprland.lua.
+              rule for terminals when blur is off, the opacity rule above) +
+              one `dofile` line in hyprland.lua.
     fish      ~/.config/fish/conf.d/yakushi-colors.fish applies the colours as
               global variables (they win over fish's default theme and a
               theme set in config.fish), fed from one universal variable so
@@ -40,7 +48,8 @@ What it touches (only for programs that are installed):
               own fish colour settings are never modified.
 
 Every line it adds to a config file contains "yakushi-theme" (the include
-names the theme file), so `disable` can find and remove exactly those lines. Runs only when called: no daemon, no timers.
+names the theme file), so `disable` can find and remove exactly those lines.
+Runs only when called: no daemon, no timers.
 """
 from __future__ import annotations
 
@@ -49,57 +58,23 @@ import json
 import os
 import pwd
 import re
+import shlex
 import shutil
-import signal
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-import yakushi_paths as paths
-
 import yakushi_config as config
-
-
-def write_safely(path, text: str) -> None:
-    """Write a config file in place (same file, so watchers and symlinks keep
-    working), but only after a trial copy proved the disk has room for it: on
-    a full disk the old file stays whole instead of ending up empty."""
-    real = os.path.realpath(path)
-    data = text.encode()
-    trial = os.path.join(os.path.dirname(real), "." + os.path.basename(real) + ".yakushi-new")
-    try:
-        with open(trial, "wb") as f:
-            f.write(data)
-            f.flush()
-            os.fsync(f.fileno())
-    finally:
-        try:
-            os.unlink(trial)
-        except OSError:
-            pass
-    try:
-        with open(real, "rb") as f:
-            old = f.read()
-    except FileNotFoundError:
-        old = None
-    try:
-        with open(real, "r+b" if old is not None else "wb") as f:
-            f.write(data)
-            f.truncate()
-    except OSError:
-        if old is not None:                      # put the old one back
-            with open(real, "r+b") as f:
-                f.write(old)
-                f.truncate()
-        raise
+import yakushi_paths as paths
+import yakushi_terminals as terminals
+from yakushi_files import write_if_changed, write_safely
 
 
 HOME = paths.HOME
 CONFIG = paths.CONFIG_HOME
-HYPR_CONF = CONFIG / "hypr/hyprland.lua"
+HYPR_CONF = terminals.HYPR_CONF
 
-HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 MARK = "yakushi-theme"
 
 FISH_VARS = (
@@ -132,90 +107,18 @@ def save_state(state: dict) -> None:
     config.replace("terminal", state)
 
 
-def accent() -> str:
-    try:
-        value = config.section("appearance").get("accent")
-        if isinstance(value, str) and HEX.match(value):
-            return value.lower()
-    except (OSError, ValueError, AttributeError):
-        pass
-    return "#ffffff"
-
-
 # ---------------------------------------------------------------------------
 # Detection
 # ---------------------------------------------------------------------------
 
-TERMINALS = ("kitty", "alacritty", "foot", "ghostty")   # colour support
-
-# Hyprland window classes of common terminals (for blur / opacity rules).
-TERMINAL_CLASSES = {
-    "kitty": ["kitty"],
-    "alacritty": ["Alacritty", "alacritty"],
-    "foot": ["foot", "footclient"],
-    "footclient": ["foot", "footclient"],
-    "ghostty": ["com.mitchellh.ghostty", "ghostty"],
-    "wezterm": ["org.wezfurlong.wezterm", "wezterm"],
-    "konsole": ["org.kde.konsole", "konsole"],
-    "gnome-terminal": ["org.gnome.Terminal", "gnome-terminal-server"],
-    "kgx": ["org.gnome.Console"],
-    "ptyxis": ["org.gnome.Ptyxis"],
-    "xfce4-terminal": ["xfce4-terminal", "Xfce4-terminal"],
-    "tilix": ["com.gexperts.Tilix"],
-    "terminator": ["terminator", "Terminator"],
-    "st": ["st-256color", "st"],
-    "urxvt": ["URxvt", "urxvt"],
-    "xterm": ["XTerm", "xterm"],
-    "rio": ["rio"],
-    "contour": ["contour"],
-    "warp-terminal": ["dev.warp.Warp"],
-}
-
-WRAPPERS = {"uwsm", "app", "uwsm-app", "--", "env", "exec", "setsid", "runapp", "app2unit"}
+# These get a config file of their own; every other terminal is told its
+# colours through its shell (see "Any other terminal").
+NATIVE = ("kitty", "alacritty", "foot", "ghostty", "wezterm", "konsole")
 
 
-def installed(name: str) -> bool:
-    return shutil.which(name) is not None
-
-
-def _first_program(command: str) -> str:
-    """`uwsm app -- kitty -1` -> kitty;  `env FOO=1 foot` -> foot."""
-    for token in command.split():
-        if token in WRAPPERS or token.startswith("-") or "=" in token:
-            continue
-        return Path(token).name
-    return ""
-
-
-def _xdg_terminal() -> str:
-    for path in (CONFIG / "hypr/xdg-terminals.list", CONFIG / "xdg-terminals.list"):
-        try:
-            for line in path.read_text().splitlines():
-                line = line.strip()
-                if line and not line.startswith("#"):
-                    name = line.removesuffix(".desktop").split(".")[-1].lower()
-                    return "gnome-terminal" if name == "terminal" else name
-        except OSError:
-            continue
-    return ""
-
-
-def preferred_terminal() -> str:
-    """The terminal Hyprland opens (SUPER + Q), else $TERMINAL, else the
-    xdg-terminal-exec choice, else the first supported one installed."""
-    name = ""
-    try:
-        match = re.search(r'^\s*(?:local\s+)?terminal\s*=\s*["\']([^"\']+)["\']',
-                          HYPR_CONF.read_text(), re.M)
-        if match:
-            name = _first_program(match.group(1))
-    except OSError:
-        pass
-    if not name or name == "xdg-terminal-exec":
-        name = _first_program(os.environ.get("TERMINAL", "")) or _xdg_terminal() or name
-    if not name:
-        name = next((t for t in TERMINALS if installed(t)), "")
-    return name
+def others_installed() -> list[str]:
+    """the installed terminals that follow the colour escape codes instead"""
+    return [n for n in terminals.found() if n not in NATIVE and terminals.BY_NAME[n].colours]
 
 
 def login_shell() -> str:
@@ -253,15 +156,27 @@ PADDING_MAX = 40          # px
 PT_PER_PX = 0.75          # kitty and ghostty take points (96 dpi: 1 pt = 4/3 px)
 
 
+def ghostty_conf() -> Path:
+    """config.ghostty (Ghostty 1.2.3 and later), or the older name `config`"""
+    new = CONFIG / "ghostty/config.ghostty"
+    return new if new.exists() else CONFIG / "ghostty/config"
+
+
+def wezterm_conf() -> Path:
+    """The file WezTerm reads: its config folder comes before ~/.wezterm.lua."""
+    main, home = CONFIG / "wezterm/wezterm.lua", HOME / ".wezterm.lua"
+    return home if home.exists() and not main.exists() else main
+
+
 def own_padding(term: str) -> int:
     """The padding your own terminal config sets (px), shown until Settings
     sets one. Only the first value of the main file is read; 0 if none."""
     pattern, path, per_px = {
         "kitty": (r"^\s*window_padding_width\s+([\d.]+)", CONFIG / "kitty/kitty.conf", PT_PER_PX),
-        "ghostty": (r"^\s*window-padding-x\s*=\s*([\d.]+)", CONFIG / "ghostty/config", PT_PER_PX),
+        "ghostty": (r"^\s*window-padding-x\s*=\s*([\d.]+)", ghostty_conf(), PT_PER_PX),
         "foot": (r"^\s*pad\s*=\s*(\d+)", CONFIG / "foot/foot.ini", 1.0),
-        "footclient": (r"^\s*pad\s*=\s*(\d+)", CONFIG / "foot/foot.ini", 1.0),
         "alacritty": (r"^\s*padding\s*=\s*\{[^}]*\bx\s*=\s*(\d+)", CONFIG / "alacritty/alacritty.toml", 1.0),
+        "wezterm": (r"window_padding\s*=\s*\{[^}]*?\bleft\s*=\s*(\d+)\s*[,}\n]", wezterm_conf(), 1.0),
     }.get(term, (None, None, 1.0))
     if pattern is None:
         return 0
@@ -321,6 +236,21 @@ def ensure_line(path: Path, line: str, at_top: bool = False) -> None:
     write_safely(path, text)
 
 
+def put(path: Path, lines: list[str]) -> bool:
+    """Write one of our own theme files; True when it is new or changed."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return write_if_changed(path, "\n".join(lines) + "\n")
+
+
+def signal_all(program: str, name: str) -> None:
+    """Send your running `program` windows a signal (they read their config again)."""
+    try:
+        subprocess.run(["pkill", "-u", str(os.getuid()), f"-{name}", "-x", program],
+                       capture_output=True, timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+
 def remove_lines(path: Path) -> None:
     if path.exists():
         text = path.read_text()
@@ -362,12 +292,12 @@ def apply_kitty(p: dict) -> str:
         ]
     if p.get("padding") is not None:
         lines.append(f"window_padding_width {p['padding'] * PT_PER_PX:g}")
-    d.mkdir(parents=True, exist_ok=True)
-    (d / "yakushi-theme.conf").write_text("\n".join(lines) + "\n")
+    changed = put(d / "yakushi-theme.conf", lines)
     # Last include wins, so ours goes at the end of kitty.conf.
     ensure_line(d / "kitty.conf", "include yakushi-theme.conf")
-    reload_kitty()
-    if p.get("opacity") is not None:
+    if changed:
+        signal_all("kitty", "USR1")
+    if changed and p.get("opacity") is not None:
         set_kitty_opacity(p["opacity"])
     return "kitty"
 
@@ -379,24 +309,12 @@ def set_kitty_opacity(value: float) -> None:
         return
     # kitty's sockets live wherever your listen_on points; look in the two
     # usual places, the temp folder ($TMPDIR) and the runtime folder.
-    places = [Path(tempfile.gettempdir()), paths.runtime().parent]
+    places = [Path(tempfile.gettempdir()), Path(os.environ.get("XDG_RUNTIME_DIR") or "/nonexistent")]
     for sock in (s for place in places for s in place.glob("kitty*") if s.is_socket()):
         try:
             subprocess.run(["kitten", "@", "--to", f"unix:{sock}", "set-background-opacity",
                             "--all", f"{value:.2f}"], capture_output=True, timeout=3)
         except (OSError, subprocess.TimeoutExpired):
-            pass
-
-
-def reload_kitty() -> None:
-    try:
-        pids = subprocess.run(["pgrep", "-x", "kitty"], capture_output=True, text=True).stdout.split()
-    except OSError:
-        return
-    for pid in pids:
-        try:
-            os.kill(int(pid), signal.SIGUSR1)
-        except (ValueError, ProcessLookupError, PermissionError):
             pass
 
 
@@ -426,9 +344,8 @@ def apply_alacritty(p: dict) -> str:
         window.append(f"padding = {{ x = {p['padding']}, y = {p['padding']} }}")
     if window:
         lines += ["[window]"] + window
-    d.mkdir(parents=True, exist_ok=True)
     theme = d / "yakushi-theme.toml"
-    theme.write_text("\n".join(lines) + "\n")
+    put(theme, lines)
 
     conf = d / "alacritty.toml"
     entry = f'import = ["{theme}"]  # {MARK}'
@@ -447,18 +364,34 @@ def apply_alacritty(p: dict) -> str:
     return "alacritty"
 
 
+def foot_version() -> tuple[int, int]:
+    """(1, 27); a recent one when foot does not say"""
+    try:
+        out = subprocess.run(["foot", "--version"], capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        out = ""
+    match = re.search(r"(\d+)\.(\d+)", out)
+    return (int(match.group(1)), int(match.group(2))) if match else (99, 0)
+
+
 def apply_foot(p: dict) -> str:
     d = CONFIG / "foot"
     a = [c.lstrip("#") for c in p["ansi"]]
+    # [colors] became [colors-dark] in 1.26 (and is an error since 1.28); the
+    # cursor's colour moved in with the others in 1.23
+    version = foot_version()
+    cursor = f"{p['bg'].lstrip('#')} {p['cursor'].lstrip('#')}"
     lines = [
         f"# {MARK}: written by Yakushi Settings -> Appearance -> Terminal",
     ]
     if p.get("padding") is not None:
         lines.append(f"pad={p['padding']}x{p['padding']}")      # main section: before any [section]
+    if version < (1, 23):
+        lines += ["[cursor]", f"color={cursor}"]
+    lines.append("[colors-dark]" if version >= (1, 26) else "[colors]")
+    if version >= (1, 23):
+        lines.append(f"cursor={cursor}")
     lines += [
-        "[cursor]",
-        f"color={p['bg'].lstrip('#')} {p['cursor'].lstrip('#')}",
-        "[colors]",
         f"foreground={p['fg'].lstrip('#')}",
         f"background={p['bg'].lstrip('#')}",
         f"selection-foreground={p['fg'].lstrip('#')}",
@@ -466,9 +399,8 @@ def apply_foot(p: dict) -> str:
     ] + [f"regular{i}={a[i]}" for i in range(8)] + [f"bright{i}={a[i + 8]}" for i in range(8)]
     if p.get("opacity") is not None:
         lines.append(f"alpha={p['opacity']:.2f}")
-    d.mkdir(parents=True, exist_ok=True)
     theme = d / "yakushi-theme.ini"
-    theme.write_text("\n".join(lines) + "\n")
+    put(theme, lines)
     # include= belongs to the main section, i.e. before any [section].
     ensure_line(d / "foot.ini", f"include={theme}", at_top=True)
     return "foot"
@@ -487,29 +419,278 @@ def apply_ghostty(p: dict) -> str:
     if p.get("opacity") is not None:
         lines.append(f"background-opacity = {p['opacity']:.2f}")
     if p.get("padding") is not None:
-        pt = f"{p['padding'] * PT_PER_PX:g}"
+        pt = round(p["padding"] * PT_PER_PX)            # whole numbers only
         lines += [f"window-padding-x = {pt}", f"window-padding-y = {pt}"]
-    d.mkdir(parents=True, exist_ok=True)
-    (d / "yakushi-theme").write_text("\n".join(lines) + "\n")
-    ensure_line(d / "config", "config-file = yakushi-theme")
+    css = d / "yakushi-theme-blur.css"
+    changed = False
+    if p["blur"]:
+        # GTK 4.24+: Ghostty gets no compositor blur unless its CSS asks for it
+        changed = put(css, ["window { backdrop-filter: blur(20px); }"])
+        lines.append(f"gtk-custom-css = {css.name}")
+    changed = put(d / "yakushi-theme", lines) or changed
+    ensure_line(ghostty_conf(), "config-file = yakushi-theme")
+    if changed:
+        signal_all("ghostty", "USR2")
     return "ghostty"
 
 
+def lua_string(text: str) -> str:
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def apply_wezterm(p: dict) -> str:
+    theme = CONFIG / "wezterm/yakushi-theme.lua"
+    a = p["ansi"]
+
+    def colours(values: list[str]) -> str:
+        return "{ " + ", ".join(f'"{c}"' for c in values) + " }"
+
+    lines = [
+        f"-- {MARK}: written by Yakushi Settings -> Appearance -> Terminal",
+        "return function(config)",
+        "    config.colors = {",
+        f'        foreground = "{p["fg"]}", background = "{p["bg"]}",',
+        f'        cursor_bg = "{p["cursor"]}", cursor_border = "{p["cursor"]}", cursor_fg = "{p["bg"]}",',
+        f'        selection_bg = "{p["selection"]}", selection_fg = "{p["fg"]}",',
+        f"        ansi = {colours(a[:8])},",
+        f"        brights = {colours(a[8:])},",
+        "    }",
+    ]
+    if p.get("opacity") is not None:
+        lines.append(f"    config.window_background_opacity = {p['opacity']:.2f}")
+    if p.get("padding") is not None:
+        lines.append("    config.window_padding = { "
+                     + ", ".join(f"{side} = {p['padding']}" for side in ("left", "right", "top", "bottom")) + " }")
+    lines.append("end")
+    put(theme, lines)
+
+    conf = wezterm_conf()
+    path = lua_string(str(theme))
+    # pcall: with the theme file gone, your config still loads
+
+    def call(name: str) -> str:
+        return (f'pcall(function() require("wezterm").add_to_config_reload_watch_list({path});'
+                f' dofile({path})({name}) end)  -- {MARK}\n')
+
+    text = conf.read_text() if conf.exists() else ""
+    if MARK in text:
+        return "wezterm"
+    if not text.strip():
+        conf.parent.mkdir(parents=True, exist_ok=True)
+        write_safely(conf, f'local config = require("wezterm").config_builder()  -- {MARK}\n'
+                     + call("config") + f"return config  -- {MARK}\n")
+        return "wezterm"
+    last = None
+    for last in re.finditer(r"^return[ \t]+([A-Za-z_]\w*)[ \t]*;?[ \t]*(?:--[^\n]*)?$", text, re.M):
+        pass
+    if last is None:
+        return "wezterm (not yet: its wezterm.lua must end with `return config`)"
+    shutil.copy2(conf, conf.with_name(conf.name + ".yakushi-before"))
+    write_safely(conf, text[:last.start()] + call(last.group(1)) + text[last.start():])
+    return "wezterm"
+
+
+KONSOLE = paths.DATA_HOME / "konsole"
+KONSOLERC = CONFIG / "konsolerc"
+KONSOLE_PROFILE = "yakushi-theme.profile"
+
+
+def konsole_default(new: str | None = None) -> str:
+    """DefaultProfile in konsolerc; with `new`, set it ("" takes the line
+    away). Returns what it was."""
+    text = KONSOLERC.read_text() if KONSOLERC.exists() else ""
+    section = re.search(r"^\[Desktop Entry\][ \t]*\n((?:(?!\[).*(?:\n|\Z))*)", text, re.M)
+    line = re.search(r"^DefaultProfile=(.*)(?:\n|\Z)", section.group(1), re.M) if section else None
+    old = line.group(1).strip() if line else ""
+    if new is None or new == old:
+        return old
+    entry = f"DefaultProfile={new}\n" if new else ""
+    if line:
+        at = section.start(1)
+        text = text[:at + line.start()] + entry + text[at + line.end():]
+    elif section:
+        text = text[:section.start(1)] + entry + text[section.start(1):]
+    else:
+        text = (text.rstrip("\n") + "\n\n" if text.strip() else "") + "[Desktop Entry]\n" + entry
+    if text.strip() == "[Desktop Entry]":
+        KONSOLERC.unlink()                 # nothing else was in it
+    else:
+        write_safely(KONSOLERC, text)
+    return old
+
+
+def konsole_parent() -> str:
+    """The profile ours stands on: your default before (kept as its Parent)."""
+    try:
+        match = re.search(r"^Parent=(.*)$", (KONSOLE / KONSOLE_PROFILE).read_text(), re.M)
+    except OSError:
+        return ""
+    return match.group(1).strip() if match else ""
+
+
+def apply_konsole(p: dict) -> str:
+    def block(name: str, colour: str) -> list[str]:
+        h = colour.lstrip("#")
+        return [f"[{name}]", "Color=" + ",".join(str(int(h[i:i + 2], 16)) for i in (0, 2, 4))]
+
+    head = f"# {MARK}: written by Yakushi Settings -> Appearance -> Terminal"
+    a = p["ansi"]
+    scheme = [head]
+    for suffix in ("", "Intense"):
+        scheme += block("Background" + suffix, p["bg"]) + block("Foreground" + suffix, p["fg"])
+    for i in range(8):
+        scheme += block(f"Color{i}", a[i]) + block(f"Color{i}Intense", a[i + 8])
+    scheme += ["[General]", "Description=Yakushi", f"Opacity={p.get('opacity', 1.0):.2f}"]
+    put(KONSOLE / "yakushi-theme.colorscheme", scheme)
+
+    current = konsole_default()
+    parent = konsole_parent() if current == KONSOLE_PROFILE else current
+    profile = [head, "[Appearance]", "ColorScheme=yakushi-theme", "[Cursor Options]", "UseCustomCursorColor=true",
+               "CustomCursorColor=" + ",".join(str(round(c * 255)) for c in rgb(p["cursor"])),
+               "[General]", "Name=Yakushi"]
+    if parent:
+        profile.append(f"Parent={parent}")
+    if p.get("padding") is not None:
+        profile.append(f"TerminalMargin={p['padding']}")
+    put(KONSOLE / KONSOLE_PROFILE, profile)
+    CONFIG.mkdir(parents=True, exist_ok=True)
+    konsole_default(KONSOLE_PROFILE)
+    return "konsole"
+
+
 def remove_terminals() -> None:
+    if konsole_default() == KONSOLE_PROFILE:
+        konsole_default(konsole_parent())
+    # both files of the ones that have two: the other one may have come later
     for path in (
-        CONFIG / "kitty/kitty.conf", CONFIG / "foot/foot.ini", CONFIG / "ghostty/config",
-        CONFIG / "alacritty/alacritty.toml",
+        CONFIG / "kitty/kitty.conf", CONFIG / "foot/foot.ini", CONFIG / "alacritty/alacritty.toml",
+        CONFIG / "ghostty/config", CONFIG / "ghostty/config.ghostty",
+        CONFIG / "wezterm/wezterm.lua", HOME / ".wezterm.lua",
     ):
         remove_lines(path)
     for path in (
         CONFIG / "kitty/yakushi-theme.conf", CONFIG / "alacritty/yakushi-theme.toml",
         CONFIG / "foot/yakushi-theme.ini", CONFIG / "ghostty/yakushi-theme",
+        CONFIG / "ghostty/yakushi-theme-blur.css", CONFIG / "wezterm/yakushi-theme.lua",
+        KONSOLE / "yakushi-theme.colorscheme", KONSOLE / KONSOLE_PROFILE,
     ):
+        path.unlink(missing_ok=True)
+    signal_all("kitty", "USR1")
+    signal_all("ghostty", "USR2")
+    if SEQUENCES.exists():
+        tell_open_windows(RESET)
+    remove_shell_hook()
+
+
+# ---------------------------------------------------------------------------
+# Any other terminal: colour escape codes
+# ---------------------------------------------------------------------------
+
+SEQUENCES = paths.CONFIG / "terminal-colors"          # the codes themselves
+HOOK = paths.CONFIG / "terminal-colors.sh"            # prints them in a new bash / zsh
+
+# palette, text, background, cursor, selection: back to the terminal's own
+RESET = "".join(f"\033]{n}\033\\" for n in (104, 110, 111, 112, 117, 119))
+
+# A terminal with a config of its own is left out (its variable is set), and so
+# is anything that is not a terminal window: tmux, ssh, an editor's terminal.
+HOOK_SKIP = ("TMUX", "STY", "ZELLIJ", "SSH_CONNECTION", "NVIM", "VIM", "INSIDE_EMACS", "KITTY_WINDOW_ID",
+             "ALACRITTY_WINDOW_ID", "GHOSTTY_RESOURCES_DIR", "WEZTERM_PANE", "KONSOLE_VERSION")
+HOOK_TEXT = (
+    f"# {MARK}: written by Yakushi Settings -> Appearance -> Terminal.\n"
+    "# Tells a new terminal window the shell's colours. Turning matching off\n"
+    "# removes this file and the line that reads it.\n"
+    "case $- in *i*) ;; *) return 0 ;; esac\n"
+    '[ -t 1 ] && [ -z "' + "".join("${" + v + "-}" for v in HOOK_SKIP) + '" ] || return 0\n'
+    'case "${TERM-}:${TERM_PROGRAM-}:${TERMINAL_EMULATOR-}" in\n'
+    "    linux:*|dumb:*|foot*|*:vscode:*|*:JetBrains*) return 0 ;;\n"
+    "esac\n"
+    f"cat -- {shlex.quote(str(SEQUENCES))} 2>/dev/null || return 0\n"
+)
+
+
+def sequences(p: dict) -> str:
+    codes = [f"4;{i};{c}" for i, c in enumerate(p["ansi"])]
+    codes += [f"10;{p['fg']}", f"11;{p['bg']}", f"12;{p['cursor']}", f"17;{p['selection']}", f"19;{p['fg']}"]
+    return "".join(f"\033]{code}\033\\" for code in codes)
+
+
+def open_windows() -> list[str]:
+    """The /dev/pts/N of every shell a terminal started that does not read a
+    changed config by itself. Only direct children of a terminal: a tmux pane
+    or an ssh session inside one is not touched."""
+    themselves = {"kitty", "alacritty", "ghostty", "wezterm"}
+    # the kernel keeps 15 letters of a process name
+    names = {c[:15] for t in terminals.TERMINALS if t.colours and t.name not in themselves
+             for c in (*t.commands, *t.procs)}
+    owners, children = set(), []
+    try:
+        folders = [e.name for e in os.scandir("/proc") if e.name.isdigit()]
+    except OSError:
+        return []
+    for pid in folders:
         try:
-            path.unlink()
+            with open(f"/proc/{pid}/stat", encoding="utf-8", errors="replace") as f:
+                stat = f.read()
         except OSError:
+            continue
+        name = stat[stat.find("(") + 1:stat.rfind(")")]
+        rest = stat[stat.rfind(")") + 2:].split()
+        ppid, tty = rest[1], int(rest[4])
+        if name in names:
+            owners.add(pid)
+        if 136 <= (tty >> 8 & 0xfff) <= 143:
+            children.append((ppid, ((tty >> 8 & 0xfff) - 136) * 256 + (tty & 0xff | tty >> 12 & 0xfff00)))
+    return sorted({f"/dev/pts/{n}" for ppid, n in children if ppid in owners})
+
+
+def tell_open_windows(codes: str) -> None:
+    for tty in open_windows():
+        try:
+            fd = os.open(tty, os.O_WRONLY | os.O_NOCTTY | os.O_NONBLOCK)
+        except OSError:                      # closed meanwhile, or not yours
+            continue
+        try:
+            os.write(fd, codes.encode())
+        except OSError:                      # a stopped window: its next shell tells it
             pass
-    reload_kitty()
+        finally:
+            os.close(fd)
+
+
+def shell_rc(shell: str) -> Path | None:
+    if shell == "bash":
+        return HOME / ".bashrc"
+    if shell == "zsh":
+        folder = os.environ.get("ZDOTDIR", "")
+        return (Path(folder) if os.path.isabs(folder) else HOME) / ".zshrc"
+    return None
+
+
+def remove_shell_hook() -> None:
+    for rc in {shell_rc("bash"), HOME / ".zshrc", shell_rc("zsh")}:
+        remove_lines(rc)
+    HOOK.unlink(missing_ok=True)
+    SEQUENCES.unlink(missing_ok=True)
+
+
+def apply_others(p: dict) -> list[str]:
+    """The terminals without a config file of ours; also repaints open foot
+    and konsole windows, which only read theirs when they start."""
+    names = others_installed()
+    codes = sequences(p)
+    changed = False
+    if names:
+        changed = put(SEQUENCES, [codes])
+        rc = shell_rc(login_shell())
+        if rc is not None:
+            put(HOOK, [HOOK_TEXT.rstrip("\n")])
+            ensure_line(rc, f"[ -r {shlex.quote(str(HOOK))} ] && . {shlex.quote(str(HOOK))}  # {MARK}")
+    elif SEQUENCES.exists():                 # the last one was removed
+        remove_shell_hook()
+    if changed or terminals.installed("foot") or terminals.installed("konsole"):
+        tell_open_windows(codes)
+    return names
 
 
 # ---------------------------------------------------------------------------
@@ -530,21 +711,13 @@ def blur_params(strength: int) -> tuple[int, int]:
 
 
 def terminal_classes(names) -> list[str]:
-    classes = []
-    for name in names:
-        for cls in TERMINAL_CLASSES.get(name, [name]):
-            if cls and cls not in classes:
-                classes.append(cls)
-    return classes
+    known = terminals.BY_NAME
+    return list(dict.fromkeys(c for n in names if n for c in (known[n].classes if n in known else (n,))))
 
 
 def class_regex(classes: list[str]) -> str:
     escaped = [re.sub(r"([.+*?()\[\]{}|^$\\])", r"\\\1", c) for c in classes]
     return "^(" + "|".join(escaped) + ")$"
-
-
-def lua_string(text: str) -> str:
-    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
 def hypr_lua(state: dict) -> tuple[str, str]:
@@ -557,9 +730,8 @@ def hypr_lua(state: dict) -> tuple[str, str]:
         + f"size = {size}, passes = {passes} }} }} }})\n"
     )
     rules = ""
-    term = preferred_terminal()
+    names = [*terminals.BY_NAME, terminals.preferred()]
     if not blur:
-        names = list(TERMINAL_CLASSES) + ([term] if term else [])
         rules += (
             "hl.window_rule({\n"
             '    name = "yakushi-terminal-no-blur",\n'
@@ -568,14 +740,14 @@ def hypr_lua(state: dict) -> tuple[str, str]:
             "})\n"
         )
     opacity = state.get("opacity")
-    if term and term not in TERMINALS and term != "footclient" and isinstance(opacity, (int, float)) \
-            and opacity < 0.995:
-        # No colour/opacity support for this terminal: Hyprland makes the
+    if isinstance(opacity, (int, float)) and opacity < 0.995:
+        # No opacity setting we could write for these: Hyprland makes the
         # whole window translucent instead.
+        names = [n for n in names if n not in NATIVE]
         rules += (
             "hl.window_rule({\n"
             '    name = "yakushi-terminal-opacity",\n'
-            f"    match = {{ class = {lua_string(class_regex(terminal_classes([term])))} }},\n"
+            f"    match = {{ class = {lua_string(class_regex(terminal_classes(names)))} }},\n"
             f'    opacity = "{max(OPACITY_MIN, min(1.0, float(opacity))):.2f} override",\n'
             "})\n"
         )
@@ -668,6 +840,18 @@ end
 
 __yakushi_apply_colors
 
+# A terminal without a config file of its own is told its colours here.
+if status is-interactive; and isatty stdout; and test -r %SEQUENCES%
+    set -l skip
+    for name in %SKIP%
+        set -q $name; and set skip $name
+    end
+    string match -qr '^(linux|dumb|foot)' -- "$TERM"; and set skip TERM
+    string match -q vscode -- "$TERM_PROGRAM"; and set skip TERM_PROGRAM
+    string match -q 'JetBrains*' -- "$TERMINAL_EMULATOR"; and set skip TERMINAL_EMULATOR
+    set -q skip[1]; or cat %SEQUENCES%
+end
+
 # Once more after config.fish, in case it sets colours of its own.
 function __yakushi_after_config --on-event fish_prompt
     functions -e __yakushi_after_config
@@ -676,13 +860,12 @@ end
 """
 
 
-def fish(script: str) -> str:
+def fish(script: str) -> None:
     try:
         # Not --no-config: that also skips universal variables.
-        return subprocess.run(["fish", "-c", script], capture_output=True,
-                              text=True, timeout=10, stdin=subprocess.DEVNULL).stdout
+        subprocess.run(["fish", "-c", script], capture_output=True, timeout=10, stdin=subprocess.DEVNULL)
     except (OSError, subprocess.TimeoutExpired):
-        return ""
+        pass
 
 
 def fish_quote(text: str) -> str:
@@ -733,7 +916,8 @@ def undo_old_fish(state: dict) -> None:
 def apply_fish(p: dict, state: dict) -> str:
     undo_old_fish(state)
     FISH_CONF.parent.mkdir(parents=True, exist_ok=True)
-    write_safely(FISH_CONF, FISH_SNIPPET)
+    write_if_changed(FISH_CONF, FISH_SNIPPET.replace("%SEQUENCES%", fish_quote(str(SEQUENCES)))
+                     .replace("%SKIP%", " ".join(HOOK_SKIP)))
     pairs = " ".join(fish_quote(f"{k}={v}") for k, v in fish_values(p).items())
     fish(f"set -U yakushi_colors {pairs}")
     return "fish"
@@ -757,17 +941,21 @@ APPLIERS = {
     "alacritty": apply_alacritty,
     "foot": apply_foot,
     "ghostty": apply_ghostty,
+    "wezterm": apply_wezterm,
+    "konsole": apply_konsole,
 }
 
 
 def detected() -> dict:
-    term = preferred_terminal()
+    term = terminals.preferred()
+    known = terminals.BY_NAME.get(term)
     return {
         "terminal": term,
-        "terminalColours": term in TERMINALS or term == "footclient",
-        "terminals": [t for t in TERMINALS if installed(t)],
+        "terminalColours": known.colours if known else False,
+        "terminalPadding": term in NATIVE,
+        "terminals": terminals.found(),
         "shell": login_shell(),
-        "fish": installed("fish"),
+        "fish": terminals.installed("fish"),
     }
 
 
@@ -777,32 +965,38 @@ def settings(state: dict) -> dict:
         "opacity": state.get("opacity", 1.0),
         "opacitySet": isinstance(state.get("opacity"), (int, float)),
         "padding": state["padding"] if isinstance(state.get("padding"), int)
-        else own_padding(preferred_terminal()),
+        else own_padding(terminals.preferred()),
         "blur": state.get("blur", True) is not False,
         "blurStrength": int(state.get("blur_strength", BLUR_DEFAULT_STRENGTH)),
     }
 
 
-def apply_all(state: dict, terminals_only: bool = False) -> list[str]:
-    """terminals_only: just the terminal files (padding needs neither fish nor
-    Hyprland, and skipping them saves a fish start and a config reload)."""
-    p = palette(accent())
+def apply_all(state: dict, colours: bool = True, windows: bool = True) -> list[str]:
+    """`colours` False: only the opacity, padding or blur changed, so fish and
+    the terminals that know nothing but colours are left alone. `windows`
+    False: nothing changed for Hyprland either (padding)."""
+    p = palette(config.accent())
+    p["blur"] = state.get("blur", True) is not False
     if isinstance(state.get("opacity"), (int, float)):
         p["opacity"] = max(OPACITY_MIN, min(1.0, float(state["opacity"])))
     if isinstance(state.get("padding"), int):
         p["padding"] = max(0, min(PADDING_MAX, state["padding"]))
     done = []
     for name, apply in APPLIERS.items():
-        if installed(name):
+        if terminals.installed(name):
             try:
                 done.append(apply(p))
-            except OSError as exc:
+            except (OSError, ValueError) as exc:
                 done.append(f"{name} (failed: {exc})")
-    if terminals_only:
-        return done
-    if installed("fish"):
-        done.append(apply_fish(p, state))
-    apply_hypr(state)
+    if colours:
+        try:
+            done += apply_others(p)
+        except (OSError, ValueError) as exc:
+            done.append(f"other terminals (failed: {exc})")
+        if terminals.installed("fish"):
+            done.append(apply_fish(p, state))
+    if windows:
+        apply_hypr(state)
     return done
 
 
@@ -821,7 +1015,7 @@ def main() -> None:
             raise SystemExit(1)
         state["opacity"] = round(value, 2)
         if state.get("enabled") is True:
-            apply_all(state)
+            apply_all(state, colours=False)
         save_state(state)
         emit({"ok": True, **settings(state),
               "message": f"Terminal opacity {round(value * 100)}%."})
@@ -834,7 +1028,7 @@ def main() -> None:
             raise SystemExit(1)
         state["padding"] = value
         if state.get("enabled") is True:
-            apply_all(state, terminals_only=True)
+            apply_all(state, colours=False, windows=False)
         save_state(state)
         emit({"ok": True, **settings(state), "message": f"Terminal padding {value} px."})
 
@@ -847,7 +1041,7 @@ def main() -> None:
                 state["opacity"] = 0.85
                 note = " Opacity set to 85% so the blur shows."
         if state.get("enabled") is True:
-            apply_all(state)
+            apply_all(state, colours=False)
         save_state(state)
         emit({"ok": True, **settings(state),
               "message": ("Terminal blur on." + note) if state["blur"] else "Terminal blur off."})
@@ -869,10 +1063,10 @@ def main() -> None:
         done = apply_all(state)
         save_state(state)
         message = ("Colours applied to " + ", ".join(done) + ".") if done else \
-            "No supported terminal (kitty, alacritty, foot, ghostty) or fish found."
+            "No terminal found."
         info = detected()
         if info["terminal"] and not info["terminalColours"]:
-            message += f" {info['terminal']}: blur and opacity only (via Hyprland)."
+            message += f" {info['terminal']}: draws its own colours, so blur and opacity only (via Hyprland)."
         emit({"ok": True, **settings(state), "applied": done, "message": message, **info})
 
     elif args == ["disable"]:

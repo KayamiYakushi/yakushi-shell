@@ -22,9 +22,7 @@ Singleton {
     }
 
     readonly property string configHome: xdg("XDG_CONFIG_HOME", ".config")
-    readonly property string dataHome: xdg("XDG_DATA_HOME", ".local/share")
     readonly property string stateHome: xdg("XDG_STATE_HOME", ".local/state")
-    readonly property string cacheHome: xdg("XDG_CACHE_HOME", ".cache")
 
     // The shell itself, and its helpers.
     readonly property string shell: Quickshell.shellDir

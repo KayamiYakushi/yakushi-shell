@@ -20,7 +20,7 @@ Commands:
     terminal <Exec line>       Run a terminal app (Terminal=true) in your
                                terminal: the one Hyprland's SUPER + Q opens
                                (`terminal = "..."` in hypr/hyprland.lua),
-                               else $TERMINAL.
+                               else $TERMINAL, else one that is installed.
 
 Runs only when called: no daemon, no timers.
 """
@@ -40,6 +40,7 @@ import time
 
 import yakushi_config as config
 import yakushi_paths as paths
+import yakushi_terminals as terminals
 
 STATE = paths.STATE / "launcher.json"
 MAX_APPS = 500
@@ -184,11 +185,6 @@ def set_clipboard(on: bool) -> None:
     emit({"ok": True, **state, "message": message})
 
 
-# Terminals that take the program after -e (the rest take it as is).
-DASH_E = {"alacritty", "ghostty", "xterm", "urxvt", "konsole", "xfce4-terminal", "st", "terminator", "tilix"}
-DASH_DASH = {"gnome-terminal", "kgx", "ptyxis"}
-
-
 def valid_id(app_id: str) -> bool:
     return bool(app_id) and len(app_id) <= 255 and "/" not in app_id
 
@@ -243,42 +239,17 @@ def add_counts(extra: dict[str, int]) -> None:
         os.close(lock)
 
 
-def your_terminal() -> list[str]:
-    try:
-        text = (paths.HYPR / "hyprland.lua").read_text(encoding="utf-8")
-        m = re.search(r'^\s*terminal\s*=\s*"([^"]+)"', text, re.M)
-        if m:
-            return shlex.split(m.group(1))
-    except (OSError, ValueError):
-        pass
-    if os.environ.get("TERMINAL"):
-        return shlex.split(os.environ["TERMINAL"])
-    raise SystemExit("no terminal found (hyprland.lua `terminal = ...` or $TERMINAL)")
-
-
 def terminal(exec_line: str, wait: bool = False) -> None:
     # Desktop entry field codes (%f, %U, ...) mean nothing without files.
     argv = [a for a in shlex.split(exec_line) if not re.fullmatch(r"%[fFuUdDnNickvm]", a)]
     if not argv:
         raise SystemExit("empty Exec line")
-    term = your_terminal()
-    # skip launch wrappers to find the terminal's own name
-    names = [os.path.basename(a) for a in term if not a.startswith("-") and "=" not in a]
-    name = next((n for n in names if n not in ("uwsm", "app", "uwsm-app", "env", "setsid")), names[-1] if names else "")
-    if name in DASH_E:
-        cmd = term + ["-e"] + argv
-    elif name in DASH_DASH:
-        cmd = term + ["--"] + argv
-    else:
-        cmd = term + argv
-    if shutil.which(cmd[0]) is None:
-        raise SystemExit(f"terminal not found: {cmd[0]}")
-    if wait:                                   # until the window closes (Settings -> Security)
-        subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                       stderr=subprocess.DEVNULL, start_new_session=True)
-        return
-    subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, start_new_session=True)
+    cmd = terminals.command_for(argv, wait)
+    if not cmd:
+        raise SystemExit("no terminal found (hyprland.lua `terminal = ...`, $TERMINAL, or one that is installed)")
+    # wait: until the window closes (Settings -> Security)
+    start = subprocess.run if wait else subprocess.Popen
+    start(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
 
 
 def main() -> None:

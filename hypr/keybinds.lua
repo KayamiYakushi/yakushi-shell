@@ -1,6 +1,6 @@
 -- Yakushi · keybinds
 --
--- Settings -> Keybinds reads and edits this file. Each shortcut is two lines:
+-- Settings -> Input -> Keybinds reads and edits this file. Each shortcut is two lines:
 --     -- YAKUSHI_BIND <id>|<category>|<label>[|danger]
 --     yakushi_bind("<id>", "<keys>", <action>[, <options>])
 -- Change the keys there (or here, keeping that shape). Shortcuts turned
@@ -189,7 +189,7 @@ yakushi_bind("unfreeze", "SUPER + CTRL + Escape", hl.dsp.exec_cmd("yakushi unfre
 -- YAKUSHI_BIND clipboard|Utilities|Clipboard History
 yakushi_bind("clipboard", "SUPER + SHIFT + V", hl.dsp.exec_cmd("yakushi launcher clipboard"))
 -- Screenshots go to the clipboard; to Pictures/Screenshots as well only
--- while Settings -> Default Apps says so. Esc cancels an area.
+-- while Settings -> Environment says so. Esc cancels an area.
 -- YAKUSHI_BIND screenshot_full|Screenshots|Screen Screenshot
 yakushi_bind("screenshot_full", "SUPER + Delete", hl.dsp.exec_cmd("yakushi screenshot screen"))
 -- YAKUSHI_BIND screenshot_area|Screenshots|Area Screenshot

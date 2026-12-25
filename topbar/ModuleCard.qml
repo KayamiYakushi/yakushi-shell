@@ -24,7 +24,7 @@ Item {
         return String.fromCodePoint(code)
     }
 
-    // the same names and icons as Settings -> Top Bar
+    // the same names and icons as Settings -> Appearance -> Top Bar
     readonly property var info: ({
         "":         { name: "TOP BAR",     jp: "トップバー",       icon: glyph(0xF0493) },
         workspaces: { name: "WORKSPACES",  jp: "ワークスペース",   icon: glyph(0xF056E), short: "WORKSPACES" },

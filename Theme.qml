@@ -27,7 +27,6 @@ QtObject {
 
     // ---- signal colours
     property color accent: "#ffffff"              // Appearance -> Accent
-    property color accentAlt: accent
     // black or white, whichever reads on the accent
     readonly property color onAccent: 0.299 * accent.r + 0.587 * accent.g + 0.114 * accent.b > 0.55
         ? "#0a0a0c" : "#f7f7f9"

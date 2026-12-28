@@ -47,6 +47,7 @@ Item {
     Component.onCompleted: {
         schemeJob.running = true
         appsGet.running = true
+        strengthJob.running = true
     }
 
     // ------------------------------------------------------------------
@@ -56,6 +57,7 @@ Item {
     property bool appsColours: false
     property real filesOpacity: 1.0
     property bool filesBlur: true
+    property int blurStrength: 3            // Hyprland's one strength, shared with the Terminal page
     property string appsStatus: ""
     property bool filesOpen: false          // Files (Nautilus) is running
     property bool appsChanged: false        // changed since this page opened
@@ -114,6 +116,48 @@ Item {
         filesBlur = on
         appsSet.command = ["python3", Paths.script("yakushi-gtkctl.py"), "set", "blur", on ? "on" : "off"]
         appsSet.running = true
+    }
+
+    // Kept by yakushi-termctl.py; one save at a time, the last value wins.
+    property bool strengthWaiting: false
+
+    function saveBlurStrength() {
+        strengthDebounce.stop()
+        if (strengthJob.running) {
+            strengthWaiting = true
+            return
+        }
+        strengthWaiting = false
+        strengthJob.command = ["python3", Paths.script("yakushi-termctl.py"), "blur-strength", String(blurStrength)]
+        strengthJob.running = true
+    }
+
+    Timer {
+        id: strengthDebounce
+        interval: 200
+        onTriggered: page.saveBlurStrength()
+    }
+
+    Process {
+        id: strengthJob
+
+        command: ["python3", Paths.script("yakushi-termctl.py"), "status"]
+        onRunningChanged: if (!running && page.strengthWaiting) Qt.callLater(page.saveBlurStrength)
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    var data = JSON.parse(text)
+                    // the slider moved since: what it shows is newer than this
+                    if (typeof data.blurStrength === "number" && !page.strengthWaiting && !strengthDebounce.running)
+                        page.blurStrength = data.blurStrength
+                    if (data.ok === false)
+                        page.appsStatus = data.message || ""
+                } catch (e) {
+                    page.appsStatus = "Could not read or save the blur strength."
+                }
+            }
+        }
     }
 
     function saveFilesOpacity() {
@@ -379,6 +423,30 @@ Item {
                 checked: page.filesBlur
                 available: page.appsColours && page.appsLoaded && !appsSet.running
                 onToggled: page.setFilesBlur(!page.filesBlur)
+            }
+
+            Slider {
+                width: parent.width
+                visible: page.filesBlur
+                opacity: page.appsColours ? 1 : 0.35
+                enabled: page.appsColours && page.appsLoaded
+                label: "File manager blur strength  " + page.blurStrength + "   (shared with terminal and launcher)"
+                icon: "≋"
+                tint: Theme.accent
+                value: (page.blurStrength - 1) / 9
+
+                onSliding: function(v) {
+                    var next = Math.round(1 + v * 9)
+                    if (next !== page.blurStrength) {
+                        page.blurStrength = next
+                        strengthDebounce.restart()
+                    }
+                }
+
+                onSettled: function(v) {
+                    page.blurStrength = Math.round(1 + v * 9)
+                    page.saveBlurStrength()
+                }
             }
 
             Note {

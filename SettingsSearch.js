@@ -179,8 +179,8 @@ var INDEX = [
         it: "file manager trasparenza trasparente opacità",
         ru: "файловый менеджер прозрачность прозрачный", pl: "menedżer plików przezroczystość przezroczysty" } },
     { page: "App Look", find: ["File manager blur"], title: "File manager blur", keys: {
-        en: "file manager blur background blur frosted nautilus files",
-        tr: "dosya yöneticisi bulanıklık bulanık blur buzlu cam", de: "dateimanager unschärfe weichzeichnen",
+        en: "file manager blur strength amount background blur frosted nautilus files",
+        tr: "dosya yöneticisi bulanıklık bulanık blur gücü ayarı buzlu cam", de: "dateimanager unschärfe weichzeichnen",
         es: "gestor de archivos desenfoque", fr: "gestionnaire de fichiers flou",
         pt: "gerenciador de arquivos desfoque", it: "file manager sfocatura",
         ru: "файловый менеджер размытие", pl: "menedżer plików rozmycie" } },

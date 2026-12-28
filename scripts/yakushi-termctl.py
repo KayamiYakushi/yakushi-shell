@@ -18,8 +18,7 @@ Commands:
                 lowers the opacity to 85% so the blur can be seen.
     blur-strength <1..10>
                 Blur radius (Hyprland's blur size/passes; this also affects
-                other blurred surfaces such as the launcher and the file
-                manager, so it applies while matching is off too).
+                other blurred surfaces such as the launcher).
 
 What it touches (only for programs that are installed):
     kitty     ~/.config/kitty/yakushi-theme.conf + one `include` line in
@@ -723,8 +722,7 @@ def class_regex(classes: list[str]) -> str:
 
 def hypr_lua(state: dict) -> tuple[str, str]:
     """(config part, rules part) of terminal.local.lua."""
-    matching = state.get("enabled") is True
-    blur = not matching or state.get("blur", True) is not False
+    blur = state.get("blur", True) is not False
     size, passes = blur_params(int(state.get("blur_strength", BLUR_DEFAULT_STRENGTH)))
     config = (
         "hl.config({ decoration = { blur = { "
@@ -732,8 +730,6 @@ def hypr_lua(state: dict) -> tuple[str, str]:
         + f"size = {size}, passes = {passes} }} }} }})\n"
     )
     rules = ""
-    if not matching:            # only the strength, for the file manager
-        return config, rules
     names = [*terminals.BY_NAME, terminals.preferred()]
     if not blur:
         rules += (
@@ -807,13 +803,6 @@ def apply_hypr(state: dict) -> None:
         hyprctl("keyword", "decoration:blur:passes", str(passes))
         if blur:
             hyprctl("keyword", "decoration:blur:enabled", "true")
-
-
-def files_blurred() -> bool:
-    """The file manager is blurred (yakushi-gtkctl.py), so the strength is
-    needed even while the terminal is left alone."""
-    apps = config.section("apps")
-    return apps.get("colours") is True and apps.get("filesBlur") is not False
 
 
 def remove_hypr() -> None:
@@ -1064,7 +1053,8 @@ def main() -> None:
             emit({"ok": False, "message": "Invalid blur strength."})
             raise SystemExit(1)
         state["blur_strength"] = value
-        apply_hypr(state)
+        if state.get("enabled") is True:
+            apply_hypr(state)
         save_state(state)
         emit({"ok": True, **settings(state), "message": f"Blur strength {value}."})
 
@@ -1082,11 +1072,8 @@ def main() -> None:
     elif args == ["disable"]:
         remove_terminals()
         restore_fish(state)
+        remove_hypr()
         state["enabled"] = False
-        if "blur_strength" in state and files_blurred():
-            apply_hypr(state)
-        else:
-            remove_hypr()
         save_state(state)
         emit({"ok": True, **settings(state), "message": "Terminal colours restored.", **detected()})
 

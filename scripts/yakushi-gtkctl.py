@@ -11,8 +11,7 @@ Commands:
     set blur on|off         Blur what shows through the file manager. Turning
                             it on above 97% opacity lowers the opacity to 85%
                             so the blur can be seen. How strong it is: the
-                            one blur strength of Hyprland (`blur-strength` of
-                            yakushi-termctl.py).
+                            one blur strength of Hyprland (Terminal page).
     sync                    Write the files again (after the accent changed;
                             called by yakushi-themesync.py).
     reopen                  Restart Files (Nautilus) on the folders it shows:

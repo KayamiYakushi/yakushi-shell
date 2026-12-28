@@ -178,6 +178,12 @@ var INDEX = [
         pt: "gerenciador de arquivos transparência transparente opacidade",
         it: "file manager trasparenza trasparente opacità",
         ru: "файловый менеджер прозрачность прозрачный", pl: "menedżer plików przezroczystość przezroczysty" } },
+    { page: "App Look", find: ["File manager blur"], title: "File manager blur", keys: {
+        en: "file manager blur background blur frosted nautilus files",
+        tr: "dosya yöneticisi bulanıklık bulanık blur buzlu cam", de: "dateimanager unschärfe weichzeichnen",
+        es: "gestor de archivos desenfoque", fr: "gestionnaire de fichiers flou",
+        pt: "gerenciador de arquivos desfoque", it: "file manager sfocatura",
+        ru: "файловый менеджер размытие", pl: "menedżer plików rozmycie" } },
     { page: "Theme", find: ["ACCENT"], title: "Accent colour", keys: {
         en: "accent colour color main colour theme colour pink red",
         tr: "vurgu rengi ana renk renk tema rengi pembe kırmızı mavi yeşil", de: "akzentfarbe farbe",

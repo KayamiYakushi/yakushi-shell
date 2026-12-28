@@ -6,7 +6,7 @@
     yakushi setup-hyprland --dry-run  only says what it would do
 
 Settings edits a few Hyprland files in place (keybinds.lua, the apps and
-input lines in hyprland.lua, monitors/window/cursor/terminal *.local.lua),
+input lines in hyprland.lua, monitors/window/cursor/terminal/files *.local.lua),
 so it needs this layout. The starter comes from <shell>/hypr.
 
 Nothing of yours is changed or deleted: an existing ~/.config/hypr is moved

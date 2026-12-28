@@ -50,11 +50,12 @@ Item {
     }
 
     // ------------------------------------------------------------------
-    // GTK apps: colours, file manager opacity (yakushi-gtkctl.py)
+    // GTK apps: colours, file manager opacity and blur (yakushi-gtkctl.py)
     // ------------------------------------------------------------------
     property bool appsLoaded: false
     property bool appsColours: false
     property real filesOpacity: 1.0
+    property bool filesBlur: true
     property string appsStatus: ""
     property bool filesOpen: false          // Files (Nautilus) is running
     property bool appsChanged: false        // changed since this page opened
@@ -64,6 +65,8 @@ Item {
             appsColours = data.colours
         if (typeof data.filesOpacity === "number")
             filesOpacity = data.filesOpacity
+        if (typeof data.filesBlur === "boolean")
+            filesBlur = data.filesBlur
         if (typeof data.filesOpen === "boolean")
             filesOpen = data.filesOpen
     }
@@ -102,6 +105,14 @@ Item {
             return
         appsColours = on
         appsSet.command = ["python3", Paths.script("yakushi-gtkctl.py"), "set", "colours", on ? "on" : "off"]
+        appsSet.running = true
+    }
+
+    function setFilesBlur(on) {
+        if (appsSet.running)
+            return
+        filesBlur = on
+        appsSet.command = ["python3", Paths.script("yakushi-gtkctl.py"), "set", "blur", on ? "on" : "off"]
         appsSet.running = true
     }
 
@@ -361,10 +372,19 @@ Item {
                 }
             }
 
+            ToggleRow {
+                width: parent.width
+                icon: String.fromCodePoint(0xF00B5)
+                label: "File manager blur"
+                checked: page.filesBlur
+                available: page.appsColours && page.appsLoaded && !appsSet.running
+                onToggled: page.setFilesBlur(!page.filesBlur)
+            }
+
             Note {
                 text: page.appsStatus !== ""
                     ? page.appsStatus
-                    : "Apps take the shell's surfaces and accent. The opacity is for the file manager only: its background lets the wallpaper through, text and icons stay solid. Apps that are open change when reopened. Off brings back plain Adwaita."
+                    : "Apps take the shell's surfaces and accent. The opacity is for the file manager only: its background lets the wallpaper through (blurred, if you like), text and icons stay solid. Apps that are open change when reopened. Off brings back plain Adwaita."
             }
 
             // open Files windows keep the old look until Files restarts

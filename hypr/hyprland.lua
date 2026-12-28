@@ -111,3 +111,4 @@ require("keybinds")
 require("rules")
 
 pcall(dofile, hypr .. "terminal.local.lua")      -- terminal blur / opacity (Appearance -> Terminal)
+pcall(dofile, hypr .. "files.local.lua")         -- file manager blur off (Appearance -> Apps)

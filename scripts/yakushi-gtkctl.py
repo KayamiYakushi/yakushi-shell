@@ -7,7 +7,11 @@ Commands:
                             surfaces, ink and accent. Off: plain Adwaita dark.
     set opacity <0.30..1>   File manager background opacity (Files/Nautilus,
                             Nemo, Thunar). Only the background: text and icons
-                            stay solid; Hyprland blurs what shows through.
+                            stay solid.
+    set blur on|off         Blur what shows through the file manager. Turning
+                            it on above 97% opacity lowers the opacity to 85%
+                            so the blur can be seen. How strong it is: the
+                            one blur strength of Hyprland (Terminal page).
     sync                    Write the files again (after the accent changed;
                             called by yakushi-themesync.py).
     reopen                  Restart Files (Nautilus) on the folders it shows:
@@ -17,6 +21,8 @@ Commands:
 
 What it writes, only while colours are on:
     ~/.config/gtk-4.0/yakushi.css, ~/.config/gtk-3.0/yakushi.css
+    (the GTK 4 sheet asks for the blur: from GTK 4.24 on, Hyprland blurs
+    behind a GTK 4 window only when its CSS says so)
     and one @import line, between yakushi markers, at the top of gtk.css
     in both folders. Whatever else you keep in gtk.css is left alone; off
     removes exactly what was added.
@@ -33,6 +39,9 @@ What it writes, only while colours are on:
     icon), everything else inherited from Adwaita; made the GTK icon theme
     (gsettings) while colours are on. Off puts the earlier icon theme back. Open apps pick it up when reopened
 (`reopen` does that for Files).
+    ~/.config/hypr/files.local.lua, only while the blur is off: a no-blur rule
+    for the file managers (Hyprland blurs behind GTK 3 and older GTK 4 windows
+    by itself), and one `dofile` line in hyprland.lua that loads it.
 
 Settings live in the "apps" section of ~/.config/yakushi/config.json.
 Runs only when called: no daemon, no timers.
@@ -52,9 +61,11 @@ from pathlib import Path
 
 import yakushi_config as config
 import yakushi_paths as paths
+from yakushi_files import write_safely
 
-DEFAULTS = {"colours": False, "filesOpacity": 1.0}
+DEFAULTS = {"colours": False, "filesOpacity": 1.0, "filesBlur": True}
 OPACITY_MIN, OPACITY_MAX = 0.30, 1.0
+BLUR_VISIBLE, BLUR_OPACITY = 0.97, 0.85     # blur turned on above the first: opacity becomes the second
 
 GTK_DIRS = (paths.CONFIG_HOME / "gtk-4.0", paths.CONFIG_HOME / "gtk-3.0")
 BEGIN = "/* yakushi:begin (Settings -> Appearance -> Apps; do not edit between the markers) */"
@@ -92,6 +103,8 @@ def sanitize(saved: dict) -> dict:
     state = dict(DEFAULTS)
     if isinstance(saved.get("colours"), bool):
         state["colours"] = saved["colours"]
+    if isinstance(saved.get("filesBlur"), bool):
+        state["filesBlur"] = saved["filesBlur"]
     value = saved.get("filesOpacity")
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         state["filesOpacity"] = round(max(OPACITY_MIN, min(OPACITY_MAX, float(value))), 2)
@@ -123,7 +136,7 @@ HEADER = """/* Yakushi colours, written by yakushi-gtkctl.py
 """
 
 
-def gtk4_css(acc: str, opacity: float) -> str:
+def gtk4_css(acc: str, opacity: float, blur: bool) -> str:
     fg = readable_on(acc)
     colours = {
         "accent_color": acc, "accent_bg_color": acc, "accent_fg_color": fg,
@@ -169,8 +182,12 @@ def gtk4_css(acc: str, opacity: float) -> str:
                 "  --headerbar-backdrop-color: transparent;",
                 f"  --sidebar-bg-color: {rgba('#ffffff', 0.03)};",
                 f"  --sidebar-backdrop-color: {rgba('#ffffff', 0.03)};",
-                "  background-color: var(--window-bg-color);",
-                "}"]
+                "  background-color: var(--window-bg-color);"]
+        if blur:
+            # GTK 4.24+: no compositor blur unless the CSS asks for it
+            # (older GTK skips the line, and Hyprland blurs by itself)
+            out.append("  backdrop-filter: blur(20px);")
+        out.append("}")
     return "\n".join(out) + "\n"
 
 
@@ -268,7 +285,7 @@ def chooser_css(acc: str, opacity: float) -> str:
     return "\n".join(["", "/* the file dialog, drawn like Files */"] + rules)
 
 
-def gtk3_css(acc: str, opacity: float) -> str:
+def gtk3_css(acc: str, opacity: float, _blur: bool) -> str:
     fg = readable_on(acc)
     colours = {
         "theme_bg_color": SURFACE, "theme_fg_color": INK,
@@ -498,6 +515,50 @@ def drop_files_dialog() -> None:
             pass
 
 
+# ---------------------------------------------------------------------------
+# Hyprland: no blur behind the file managers, while it is turned off
+# ---------------------------------------------------------------------------
+
+HYPR_CONF = paths.HYPR / "hyprland.lua"
+HYPR_LOCAL = paths.HYPR / "files.local.lua"
+HYPR_INCLUDE = ('pcall(dofile, (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config"))'
+                ' .. "/hypr/files.local.lua")')
+# Files, Nemo, Thunar and the GTK 3 file dialog, which is drawn like Files
+HYPR_CLASSES = r"(?i)^(org\\.gnome\\.nautilus|nautilus|nemo|(org\\.xfce\\.)?thunar|xdg-desktop-portal-gtk)$"
+NO_BLUR = f"""-- File manager blur turned off in Settings -> Appearance -> Apps
+-- (yakushi-gtkctl.py). Machine-local; safe to delete.
+hl.window_rule({{
+    name = "yakushi-files-no-blur",
+    match = {{ class = "{HYPR_CLASSES}" }},
+    no_blur = true,
+}})
+"""
+
+
+def set_no_blur(wanted: bool) -> None:
+    try:
+        current = HYPR_LOCAL.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        current = None
+    if current == (NO_BLUR if wanted else None):
+        return
+    if wanted:
+        try:
+            text = HYPR_CONF.read_text(encoding="utf-8")
+        except FileNotFoundError:
+            return                              # no Lua config to load the rule
+        write_safely(HYPR_LOCAL, NO_BLUR)
+        if "files.local.lua" not in text:
+            write_safely(HYPR_CONF, text.rstrip("\n") + "\n\n-- File manager blur from Settings -> "
+                         "Appearance -> Apps (machine-local)\n" + HYPR_INCLUDE + "\n")
+    else:
+        HYPR_LOCAL.unlink()
+    try:                                        # window rules need a config reload
+        subprocess.run(["hyprctl", "reload"], capture_output=True, timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        pass                                    # not in Hyprland: applies at next login
+
+
 def apply(state: dict) -> None:
     acc = config.accent()
     if state["colours"]:
@@ -506,7 +567,7 @@ def apply(state: dict) -> None:
         own = folder / "yakushi.css"
         if state["colours"]:
             folder.mkdir(parents=True, exist_ok=True)
-            write_atomic(own, build(acc, state["filesOpacity"]))
+            write_atomic(own, build(acc, state["filesOpacity"], state["filesBlur"]))
             set_import(folder, True)
         else:
             set_import(folder, False)
@@ -515,6 +576,7 @@ def apply(state: dict) -> None:
             except FileNotFoundError:
                 pass
     set_icons(acc, state["colours"])
+    set_no_blur(state["colours"] and not state["filesBlur"])
     drop_files_dialog()
 
 
@@ -604,6 +666,21 @@ def main() -> None:
             emit({"ok": True, **state, "filesOpen": files_running(),
                   "message": f"File manager opacity {round(value * 100)}%."})
 
+        elif len(args) == 3 and args[:2] == ["set", "blur"]:
+            if args[2] not in ("on", "off"):
+                fail("Use on or off.")
+            value = args[2] == "on"
+
+            def change(s: dict) -> None:
+                s["filesBlur"] = value
+                if value and s["filesOpacity"] > BLUR_VISIBLE:
+                    s["filesOpacity"] = BLUR_OPACITY
+
+            state = save(change)
+            apply(state)
+            emit({"ok": True, **state, "filesOpen": files_running(),
+                  "message": f"File manager blur {args[2]}; an open file manager changes when reopened."})
+
         elif args == ["sync"]:
             state = sanitize(config.section("apps"))
             if state["colours"]:
@@ -614,7 +691,7 @@ def main() -> None:
             emit({"ok": True, "message": reopen_files(), "filesOpen": files_running()})
 
         else:
-            fail("Usage: get | set colours on|off | set opacity <0.30..1> | sync | reopen")
+            fail("Usage: get | set colours on|off | set opacity <0.30..1> | set blur on|off | sync | reopen")
     except OSError as error:
         fail(f"Could not write the GTK files: {error.strerror or error}")
 

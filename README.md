@@ -324,7 +324,7 @@ Every setting lives in one file, `~/.config/yakushi/config.json`
   "wallpaper":  { "folder": "~/Pictures/Wallpapers", "visibleCount": 10, ... },
   "lock":       { "idleMinutes": 10 },
   "screenshots": { "save": false },
-  "apps":       { "colours": true, "filesOpacity": 0.85 }
+  "apps":       { "colours": true, "filesOpacity": 0.85, "filesBlur": true }
 }
 ```
 
